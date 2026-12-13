@@ -1,5 +1,3 @@
-export const scoreTypes = ['GPA', 'CGPA', 'Percentage']
-
 // Keep legacy free-form dates readable until the user edits a date field.
 export function educationDates(item) {
   if (item.startDate !== undefined || item.graduationDate !== undefined) {

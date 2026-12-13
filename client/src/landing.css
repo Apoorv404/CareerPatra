@@ -1,0 +1,153 @@
+/* Shared account controls */
+.primary {
+  background: #087967; color: white; border-radius: 9px;
+  padding: 13px 21px; font-size: 14px; font-weight: 600;
+}
+.primary:hover:enabled { background: #056253; color: white }
+.brand { margin-right: auto }
+.loading { min-height: 85vh; display: grid; justify-items: center; align-content: center; gap: 15px }
+.loading .brand { margin: 0 }
+.loading p { max-width: 90%; text-align: center }
+.account-strip, .notice {
+  width: min(92%, 1370px); margin: 15px auto 0;
+  display: flex; align-items: center; gap: 14px; font-size: 13px;
+}
+.account-strip { color: var(--muted) }
+.account-strip span { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.account-strip button, .notice button { color: var(--green); flex-shrink: 0; padding: 5px }
+.account-strip svg { width: 15px }
+.account-strip ~ main { padding-top: 16px }
+.notice { padding: 12px 16px; background: var(--tint); border-radius: 10px; flex-wrap: wrap }
+.notice span { margin-right: auto }
+.notice[role=alert] { color: var(--danger); background: var(--danger-tint) }
+.builder-nav .theme-toggle { order: 1 }
+.builder-nav .print { order: 2 }
+.builder-nav [role=status] { max-width: none }
+.builder-nav [role=status].danger { color: var(--danger) }
+@media screen and (max-width: 590px) {
+  .builder-nav {
+    display: grid; height: 68px; grid-template-columns: 1fr auto auto;
+    align-content: center; gap: 1px 6px;
+  }
+  .builder-nav [role=status] { grid-area: 2 / 1; margin: 0 0 0 36px; font-size: 11px }
+  .builder-nav .theme-toggle { grid-column: 2; grid-row: 1 / 3 }
+  .builder-nav .print { grid-column: 3; grid-row: 1 / 3 }
+  .account-strip { gap: 5px; font-size: 12px }
+  .notice { gap: 4px }
+}
+@media print { .account-strip, .notice, .auth { display: none } }
+
+/* Authentication */
+.auth {
+  width: min(420px, 92%); padding: 32px; border-radius: 20px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 30px 80px #071c2f33;
+}
+.auth::backdrop { background: #081b2c75; backdrop-filter: blur(5px) }
+.auth .close { position: absolute; right: 17px; top: 17px }
+.auth .badge { width: 44px; height: 44px; margin-bottom: 18px }
+.auth h2 { font-size: 25px }
+.auth p { line-height: 1.55; color: var(--muted); margin: 8px 0 24px }
+.auth form { display: grid; gap: 17px }
+.auth input { height: 44px; font-size: 16px }
+.auth small { color: var(--muted); margin-top: -10px }
+.password-field { display: block; position: relative }
+.password-field input { padding-right: 42px }
+.password-field button { position: absolute; right: 6px; top: 5px }
+.auth .link { margin: 16px auto 0 }
+.auth .primary { margin-top: 4px }
+
+/* Landing page */
+.landing {
+  min-height: 100vh; background: var(--surface);
+  background-image: radial-gradient(ellipse at 78% 34%, var(--tint), transparent 53%);
+}
+.landing header { border: 0; background: transparent }
+.landing nav, .welcome { width: min(88%, 1190px); margin: auto }
+.landing nav { height: 88px; display: flex; gap: 24px }
+.landing .theme-toggle { border: 0; color: var(--ink) }
+.landing nav .primary { padding: 11px 20px }
+.landing .login-button { padding: 10px 4px }
+.welcome { display: block; padding: 0 0 42px }
+.hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: clamp(40px, 6vw, 100px) 0 }
+.intro { position: relative; z-index: 1 }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; color: var(--green);
+  text-transform: uppercase; font-size: 12px; letter-spacing: .13em; font-weight: 700;
+}
+.intro h1 { font-size: clamp(46px, 6vw, 86px); line-height: 1.04; letter-spacing: -.065em; margin: 21px 0 24px }
+.intro h1 em { font-family: 'Lora Variable', Georgia, serif; color: var(--green); font-weight: 550 }
+.intro p { font-size: clamp(16px, 1.35vw, 19px); color: var(--muted); line-height: 1.65; max-width: 465px }
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin: 32px 0 16px }
+.hero-actions button { padding: 16px 22px; font-size: 15px }
+.hero-actions .primary { box-shadow: 0 6px 16px #08796721 }
+.guest-action { border: 1px solid var(--field-border); border-radius: 9px }
+.intro small { color: var(--muted); font-size: 12px; line-height: 1.5 }
+.benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; border-top: 1px solid var(--border); padding-top: 36px }
+.benefits > div { display: flex; gap: 16px }
+.benefits h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: -.025em }
+.benefits p { margin: 0; color: var(--muted); line-height: 1.6 }
+.benefits .badge { width: 44px; height: 44px; border-radius: 13px }
+
+/* Example document is decorative and never enters the user's draft. */
+.showcase {
+  width: 92%; aspect-ratio: 1.08; margin: auto; position: relative;
+  display: grid; place-items: center; container-type: inline-size; isolation: isolate;
+}
+.showcase::before {
+  content: ''; position: absolute; inset: 3%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(#1f938947 1px,transparent 1.4px) 0 0/14px 14px, var(--tint);
+}
+.showcase::after {
+  content: ''; position: absolute; width: 63%; height: 93%; background: #7fcebc;
+  transform: rotate(-8deg); border-radius: 8px; z-index: -1; opacity: .6;
+}
+.sample-paper {
+  width: 65%; padding: 6cqw; color: #233648; background: white; transform: rotate(4deg);
+  border: 1px solid #dbe7e5; border-radius: 8px; font-size: 1.87cqw;
+  line-height: 1.5; box-shadow: 0 24px 48px #032b3426, 0 4px 10px #032b3410;
+}
+.sample-name { font: bold 4.9cqw 'Lora Variable', serif; text-align: center }
+.sample-contact { text-align: center; font-size: 1.7cqw; margin-top: .7cqw }
+.sample-paper h3 {
+  color: #087967; letter-spacing: .11em; font-size: 2cqw; font-weight: 700; text-transform: uppercase;
+  margin: 2.8cqw 0 1.1cqw; border-bottom: 1px solid; padding-bottom: .45cqw;
+}
+.sample-paper strong { font-size: 2.12cqw }
+.sample-paper p { margin: .3cqw 0 0; color: #445263 }
+.float-tag {
+  position: absolute; display: flex; align-items: center; gap: 1.7cqw; padding: 2.5cqw 3.2cqw;
+  background: white; border: 1px solid #dbe7e5; color: #1c3441; font-size: 2.7cqw;
+  border-radius: 2.5cqw; font-weight: 600; box-shadow: 0 10px 25px #06272a24;
+}
+.float-tag svg { color: #087967; width: 4cqw; height: 4cqw }
+.sort-tag { left: 0; top: 33%; transform: rotate(-5deg) }
+.pdf-tag { right: 0; bottom: 15%; transform: rotate(-3deg) }
+.pdf-tag svg:last-child { padding: .65cqw; background: #087967; border-radius: 100%; color: white }
+@media screen and (max-width: 1000px) {
+  .hero-actions button { padding: 14px 15px; font-size: 14px }
+  .benefits > div { flex-direction: column }
+}
+@media screen and (max-width: 800px) {
+  .landing nav, .welcome { width: 91% }
+  .landing nav { gap: 14px; height: 72px }
+  .hero { grid-template-columns: 1fr; text-align: center; gap: 36px }
+  .intro p { margin: auto }
+  .intro h1 { font-size: clamp(48px, 10vw, 64px) }
+  .hero-actions { justify-content: center }
+  .showcase { width: min(100%, 440px); text-align: left }
+  .benefits { grid-template-columns: 1fr; gap: 24px }
+  .benefits > div { flex-direction: row }
+}
+@media screen and (max-width: 480px) {
+  .landing nav { gap: 7px; font-size: 13px }
+  .landing nav .primary { padding: 10px 12px; font-size: 13px }
+  .landing .brand { font-size: 18px }
+  .hero-actions { gap: 10px }
+  .hero-actions button { padding-inline: 12px; font-size: 13px }
+  .auth { padding: 24px }
+}
+@media screen and (max-width: 370px) {
+  .landing .brand span { display: none }
+  .hero-actions { flex-direction: column }
+}

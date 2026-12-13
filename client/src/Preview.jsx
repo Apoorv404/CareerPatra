@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { ChevronDown, Minus, Plus, Type } from 'lucide-react'
+import { fonts } from '../../shared/fonts.js'
 import { visibleSections, webLink } from './draft'
 import { ProfileLinks } from './SocialLinks'
 import { educationDates, formatScore } from './education'
@@ -69,11 +70,20 @@ function ResumeEntry({ item, kind }) {
   </div>
 }
 
-export default function Preview({ draft }) {
+export default function Preview({ draft, font = 'Classic', onFontChange }) {
   const [zoom, setZoom] = useState(100)
   return <div className="preview">
     <div className="row toolbar">
       <h2>Live preview</h2>
+      <label className="font-picker" title="Résumé font">
+        <Type aria-hidden="true" />
+        <select aria-label="Résumé font" value={font} onChange={event => onFontChange(event.target.value)}>
+          {Object.entries(fonts).map(([name, family]) =>
+            <option key={name} style={{ fontFamily: family }}>{name}</option>
+          )}
+        </select>
+        <ChevronDown aria-hidden="true" />
+      </label>
       <span>A4</span>
       <div className="zoom">
         <button aria-label="Zoom out" disabled={zoom <= 60} onClick={() => setZoom(zoom - 10)}><Minus /></button>
@@ -83,7 +93,7 @@ export default function Preview({ draft }) {
     </div>
     <div className="viewport">
       <div className="sheet" style={{ width: zoom + '%' }}>
-        <article>
+        <article style={{ fontFamily: fonts[font] }} className={font === 'Classic' ? 'classic' : undefined}>
           <ContactHeader contact={draft.contact} />
           {visibleSections(draft).map(s =>
             <section key={s.id} className={s.kind}>

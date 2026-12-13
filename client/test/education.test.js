@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { entry, section, visibleSections, loadDraft, saveDraft } from '../src/draft.js'
+import { entry, section } from '../../shared/draft.js'
+import { visibleSections, loadDraft, saveDraft } from '../src/draft.js'
 import { educationDates, formatScore, scoreValue } from '../src/education.js'
 import { sampleDraft } from '../src/sample.js'
 

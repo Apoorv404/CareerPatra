@@ -8,3 +8,8 @@ dist/
 .dev.vars.*
 .wrangler/
 coverage/
+.data/
+*.sqlite*
+
+# Local project instructions
+/AGENTS.md

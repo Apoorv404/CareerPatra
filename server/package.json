@@ -1,0 +1,14 @@
+{
+  "name": "@careerpatra/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/start.js",
+    "start": "node src/start.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6"
+  }
+}

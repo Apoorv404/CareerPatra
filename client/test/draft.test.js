@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { entry, section, moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink } from '../src/draft.js'
-import { initialDraft, sampleDraft } from '../src/sample.js'
+import { entry, section } from '../../shared/draft.js'
+import { moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink } from '../src/draft.js'
+import { initialDraft, sampleDraft, savedGuestDraft } from '../src/sample.js'
 
 function browser() {
   const data = new Map()
@@ -11,6 +12,17 @@ function browser() {
     get length() { return data.size },
   } }
 }
+
+test('a guest draft can be copied even when only layout or hidden entries changed', () => {
+  const store = browser()
+  assert.equal(savedGuestDraft(store), null)
+  const draft = initialDraft(store)
+  draft.sections[1].visible = false
+  draft.sections[1].entries[0].title = 'Private internship'
+  assert.equal(visibleSections(draft).length, 0)
+  saveDraft(draft, store)
+  assert.deepEqual(savedGuestDraft(store), draft)
+})
 
 test('moving Projects above Experience preserves nested IDs and the original array', () => {
   const { sections } = sampleDraft()

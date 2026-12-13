@@ -3,9 +3,10 @@ import {
   ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CodeXml, Eye, EyeOff,
   Award, FileText, FolderOpen, GraduationCap, Plus, Trash2, Trophy, UserRound, X,
 } from 'lucide-react'
-import { bullet, entry, section, moveSection, remove, replace, webLink } from './draft'
+import { bullet, entry, section, scoreTypes } from '../../shared/draft.js'
+import { moveSection, remove, replace, webLink } from './draft'
 import { ProfileEditor } from './SocialLinks'
-import { educationDates, scoreTypes, scoreValue } from './education'
+import { educationDates, scoreValue } from './education'
 import { contactExample, examples } from './examples'
 
 const icons = {

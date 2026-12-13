@@ -1,4 +1,5 @@
-import { entry, section, profile, emptyDraft, loadDraft } from './draft.js'
+import { entry, section, profile, emptyDraft } from '../../shared/draft.js'
+import { loadDraft } from './draft.js'
 import { examples } from './examples.js'
 
 // Historical values only for matching old auto-saved drafts, never editor hints.
@@ -66,9 +67,9 @@ export function sampleDraft() {
   }
 }
 
-export function initialDraft(storage = window) {
+export function savedGuestDraft(storage = window) {
   const saved = loadDraft(storage)
-  if (!saved) return emptyDraft()
+  if (!saved) return null
 
   // Recognise the complete previous demo, ignoring its randomly generated IDs.
   // If someone edited any section, keep their draft exactly as saved.
@@ -83,4 +84,8 @@ export function initialDraft(storage = window) {
     link.url === legacyProfiles[link.label] ? { ...link, url: '' } : link
   )
   return draft
+}
+
+export function initialDraft(storage = window) {
+  return savedGuestDraft(storage) ?? emptyDraft()
 }

@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronDown, CodeXml, Github, Globe, Linkedin, Plus, SquareCode, X } from 'lucide-react'
-import { platforms, profile, remove, replace, webLink } from './draft'
+import { profile } from '../../shared/draft.js'
+import { platforms, remove, replace, webLink } from './draft'
 import './social.css'
 import { profileExamples } from './examples'
 

@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createApi } from '../src/api.js'
+import { emptyDraft } from '../../shared/draft.js'
+
+async function fixture(t) {
+  const api = createApi(':memory:')
+  const server = api.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => {
+    server.close()
+    api.locals.db.close()
+  })
+  return async (path, body, cookie = '', expected = 200) => {
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
+      method: path === 'session' ? 'GET' : path === 'resume' ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
+      body: JSON.stringify(body),
+    })
+    const data = await response.json()
+    assert.equal(response.status, expected, JSON.stringify(data))
+    return { ...data, cookie: response.headers.get('set-cookie')?.split(';')[0] }
+  }
+}
+
+const credentials = { email: 'isha@example.com', password: 'fictional-password-123' }
+
+test('registration, session refresh, logout and login restore the saved résumé and font', async t => {
+  const call = await fixture(t)
+  const first = await call('signup', credentials)
+  assert.equal(first.resume, null)
+  assert.equal(first.version, 0)
+  const draft = emptyDraft('Isha')
+  const payload = { accountId: first.account.id, version: 0, draft, font: 'Lora' }
+  assert.equal((await call('resume', payload, first.cookie)).version, 1)
+  assert.deepEqual((await call('session', undefined, first.cookie)).resume.draft, draft)
+  await call('logout', undefined, first.cookie)
+  assert.equal((await call('session', undefined, first.cookie)).account, null)
+  await call('resume', payload, first.cookie, 401)
+  await call('login', { ...credentials, password: 'incorrect-password' }, '', 401)
+  const again = await call('login', { ...credentials, email: 'Isha@example.com' })
+  assert.equal(again.version, 1)
+  assert.deepEqual(again.resume, { draft, font: 'Lora' })
+  assert.notEqual(again.cookie, first.cookie)
+})
+
+test('account boundaries and optimistic versions prevent clobbering a saved draft', async t => {
+  const call = await fixture(t)
+  const a = await call('signup', credentials)
+  const b = await call('signup', { ...credentials, email: 'dia@example.com' })
+  const payload = { accountId: a.account.id, version: 0, draft: emptyDraft('Isha'), font: 'Classic' }
+  await call('resume', payload, '', 401)
+  await call('resume', payload, b.cookie, 403)
+  await call('resume', { ...payload, draft: {} }, a.cookie, 400)
+  await call('resume', payload, a.cookie)
+  await call('resume', { ...payload, draft: emptyDraft() }, a.cookie, 409)
+  assert.equal((await call('session', undefined, b.cookie)).resume, null)
+  assert.equal((await call('session', undefined, a.cookie)).resume.draft.contact.name, 'Isha')
+})

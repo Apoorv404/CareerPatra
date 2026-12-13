@@ -1,0 +1,83 @@
+import express from 'express'
+import { rateLimit } from 'express-rate-limit'
+import { validDraft } from '../../shared/draft.js'
+import { fonts } from '../../shared/fonts.js'
+import { openDatabase, register, authenticate, startSession, readSession, endSession, sessionSeconds } from './accounts.js'
+
+const cookie = 'careerpatra_session'
+
+export function createApi(directory) {
+  const api = express()
+  api.disable('x-powered-by')
+  const db = openDatabase(directory)
+  api.locals.db = db
+  const cookieOptions = {
+    httpOnly: true, sameSite: 'lax', path: '/api', secure: process.env.NODE_ENV === 'production',
+  }
+
+  api.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    // Only the same-origin client sends our custom header. Do not enable CORS here.
+    if (req.get('X-CareerPatra') !== '1' || req.get('Sec-Fetch-Site') === 'cross-site') {
+      return res.status(403).json({ error: 'Open CareerPatra directly to continue.' })
+    }
+    req.token = req.headers.cookie?.split(/;\s*/).find(part => part.startsWith(cookie + '='))?.slice(cookie.length + 1) || ''
+    next()
+  })
+  api.use(express.json({ limit: '512kb' }))
+
+  api.get('/session', (req, res) => res.json(readSession(db, req.token)))
+
+  const limit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 30,
+    message: { error: 'Too many attempts. Try again in 15 minutes.' },
+  })
+  api.post(['/signup', '/login'], limit, async (req, res) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    const password = req.body?.password
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Enter a valid email address.' })
+    }
+    if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
+      return res.status(400).json({ error: 'Use a password with 12 to 128 characters.' })
+    }
+    const signup = req.path === '/signup'
+    const id = signup ? await register(db, email, password) : await authenticate(db, email, password)
+    if (!id) {
+      if (signup) return res.status(409).json({ error: 'This email is registered. Log in instead.' })
+      return res.status(401).json({ error: 'Email or password is incorrect.' })
+    }
+    const token = startSession(db, id, req.token)
+    res.cookie(cookie, token, { ...cookieOptions, maxAge: sessionSeconds * 1000 })
+    res.json(readSession(db, token))
+  })
+
+  api.put('/resume', (req, res) => {
+    const { account } = readSession(db, req.token)
+    if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
+    const { accountId, version, draft, font } = req.body ?? {}
+    // The cookie identifies the owner. The ID check detects an account switch in another tab.
+    if (account.id !== accountId) return res.status(403).json({ error: 'Your signed-in account changed.' })
+    if (!Number.isSafeInteger(version) || !validDraft(draft) || !Array.isArray(draft.contact.links)
+      || typeof font !== 'string' || !Object.hasOwn(fonts, font)) {
+      return res.status(400).json({ error: 'Invalid résumé data.' })
+    }
+    const result = db.prepare('UPDATE users SET resume = ?, version = version + 1 WHERE id = ? AND version = ?')
+      .run(JSON.stringify({ draft, font }), account.id, version)
+    if (!result.changes) return res.status(409).json({ error: 'A newer résumé exists. Reload to open it.' })
+    res.json({ version: version + 1 })
+  })
+
+  api.post('/logout', (req, res) => {
+    endSession(db, req.token)
+    res.clearCookie(cookie, cookieOptions)
+    res.json({ account: null })
+  })
+  api.use((req, res) => res.status(404).json({ error: 'Unknown endpoint.' }))
+  api.use((err, req, res, next) => {
+    if (err.status === 413) return res.status(413).json({ error: 'Résumé exceeds 512 KB.' })
+    if (err.status === 400) return res.status(400).json({ error: 'Invalid request.' })
+    res.status(500).json({ error: 'Account service unavailable. Please retry.' })
+  })
+  return api
+}
