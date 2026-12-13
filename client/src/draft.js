@@ -4,7 +4,33 @@ import { educationFields, extraSections, profile, validDraft } from '../../share
 // Keep the original storage key so returning users can open their saved draft.
 const key = 'folio.draft.v1'
 
-export const platforms = ['GitHub', 'LinkedIn', 'HackerRank', 'LeetCode', 'Portfolio']
+export const profilePrefixes = {
+  GitHub: 'https://github.com/',
+  LinkedIn: 'https://linkedin.com/in/',
+  HackerRank: 'https://hackerrank.com/profile/',
+  LeetCode: 'https://leetcode.com/u/',
+  Portfolio: 'https://',
+}
+
+export const platforms = Object.keys(profilePrefixes)
+
+// The suggested part belongs to the editor until a user adds a destination.
+export function profileInput(label, value) {
+  const prefix = profilePrefixes[label] || ''
+
+  // A pasted full address replaces the suggestion, even without selecting it.
+  if (prefix && value.startsWith(prefix)) {
+    const suffix = value.slice(prefix.length).trim()
+    const domain = prefix.slice('https://'.length).split('/')[0]
+    if (/^https?:\/\//i.test(suffix)) value = suffix
+    else if (domain && suffix.replace(/^www\./i, '').startsWith(domain + '/')) {
+      value = 'https://' + suffix
+    }
+  }
+
+  if (prefix.startsWith(value.trim())) return { starter: value, url: '' }
+  return { starter: '', url: value }
+}
 
 export function webLink(value) {
   const input = value?.trim()

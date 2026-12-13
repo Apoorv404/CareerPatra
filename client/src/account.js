@@ -9,8 +9,11 @@ export async function request(path, method = 'GET', body) {
       method,
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(path === 'resume/pdf' ? 30000 : 15000),
     })
+    if (response.ok && response.headers.get('Content-Type')?.startsWith('application/pdf')) {
+      return await response.blob()
+    }
     data = await response.json()
   } catch {
     throw new Error('Could not reach the account service. Check your connection and retry.')
@@ -68,6 +71,7 @@ export function autosave(accountId, version, notify, send = request) {
       timer = setTimeout(flush, 400)
     },
     flush,
+    savedVersion: () => version,
     dirty: () => Boolean(inFlight || pending),
   }
 }

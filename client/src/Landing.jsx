@@ -1,4 +1,6 @@
-import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, Layers, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, FilePenLine, SlidersHorizontal } from 'lucide-react'
+import AccountMenu from './AccountMenu'
+import { SupportButton } from './Upcoming'
 
 const benefits = [
   [SlidersHorizontal, 'Make it yours', 'Reorder sections, add your own and choose from five font styles.'],
@@ -9,8 +11,8 @@ const benefits = [
 function SamplePage() {
   return <div className="showcase" aria-hidden="true">
     <div className="sample-paper">
-      <div className="sample-name">Ira Kulkarni</div>
-      <div className="sample-contact">Pune, India &nbsp; · &nbsp; ira@example.com &nbsp; · &nbsp; GitHub</div>
+      <div className="sample-name">Atharva Patil</div>
+      <div className="sample-contact">Pune, India &nbsp; · &nbsp; atharva@example.com &nbsp; · &nbsp; GitHub</div>
       <h3>Education</h3>
       <strong>Deccan College of Technology</strong>
       <p>B.Tech in Computer Science &nbsp; · &nbsp; CGPA 8.7</p>
@@ -29,8 +31,9 @@ function SamplePage() {
   </div>
 }
 
-export default function Landing({ children, start, loggedIn, openAuth }) {
-  return <div className="landing">
+export default function Landing({ children, start, account, leaving, onLogout, openAuth }) {
+  const loggedIn = Boolean(account)
+  return <div className="landing" inert={leaving}>
     <header>
       <nav>
         {children}
@@ -38,12 +41,13 @@ export default function Landing({ children, start, loggedIn, openAuth }) {
           <button className="login-button" onClick={() => openAuth('login')}>Log in</button>
           <button className="primary" onClick={() => openAuth('signup')}>Sign up</button>
         </>}
+        {account && <AccountMenu email={account.email} disabled={leaving} onLogout={onLogout} />}
       </nav>
     </header>
     <main className="welcome">
       <div className="hero">
         <div className="intro">
-          <div className="eyebrow"><Layers /> Free résumé builder</div>
+          <div className="eyebrow"><FilePenLine /> Free résumé builder</div>
           <h1>Your résumé,<br/><em>your way.</em></h1>
           <p>Put your strongest projects first. Build a résumé that shows what you can do, even before your first job.</p>
           <div className="hero-actions">
@@ -62,6 +66,7 @@ export default function Landing({ children, start, loggedIn, openAuth }) {
           <div><h2>{title}</h2><p>{text}</p></div>
         </div>)}
       </div>
+      <footer className="landing-footer"><SupportButton /></footer>
     </main>
   </div>
 }

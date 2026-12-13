@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { entry, section } from '../../shared/draft.js'
-import { moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink } from '../src/draft.js'
+import { moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink, profilePrefixes, profileInput } from '../src/draft.js'
 import { initialDraft, sampleDraft, savedGuestDraft } from '../src/sample.js'
 
 function browser() {
@@ -73,7 +73,7 @@ test('new drafts keep hints out of stored content and reveal only filled section
   const store = browser()
   const draft = initialDraft(store)
   const { links, ...contact } = draft.contact
-  assert.deepEqual(contact, { name: '', location: '', email: '', phone: '' })
+  assert.deepEqual(contact, { name: '', location: '', email: '', phone: '', showSocialIcons: true })
   assert.ok(links.every(link => link.url === ''))
   assert.equal(draft.sections.length, 6)
   assert.deepEqual(visibleSections(draft), [])
@@ -121,6 +121,32 @@ test('cleared certifications and awards stay empty after reload', () => {
   saveDraft(draft, store)
   assert.deepEqual(loadDraft(store), draft)
   assert.equal(visibleSections(loadDraft(store)).length, 4)
+})
+
+test('profile prefixes and partially erased suggestions stay out of saved URLs', () => {
+  const starters = {
+    GitHub: 'https://github.com/',
+    LinkedIn: 'https://linkedin.com/in/',
+    HackerRank: 'https://hackerrank.com/profile/',
+    LeetCode: 'https://leetcode.com/u/',
+    Portfolio: 'https://',
+  }
+  assert.deepEqual(profilePrefixes, starters)
+  for (const [label, prefix] of Object.entries(starters)) {
+    for (const value of [prefix, prefix.slice(0, -1), prefix + prefix, '']) {
+      assert.equal(profileInput(label, value).url, '')
+    }
+    const url = prefix + (label === 'Portfolio' ? 'isha.example.com' : 'isha-demo')
+    assert.deepEqual(profileInput(label, url), { starter: '', url })
+  }
+})
+
+test('pasting a complete social address replaces the prefilled prefix', () => {
+  const url = 'https://www.linkedin.com/in/isha-demo'
+  assert.equal(profileInput('LinkedIn', profilePrefixes.LinkedIn + url).url, url)
+  assert.equal(profileInput('LinkedIn', profilePrefixes.LinkedIn + 'linkedin.com/in/isha-demo').url,
+    'https://linkedin.com/in/isha-demo')
+  assert.equal(profileInput('Portfolio', 'https://https://isha.example.com').url, 'https://isha.example.com')
 })
 
 test('saved profile labels and complete HTTPS destinations stay paired', () => {

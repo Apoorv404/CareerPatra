@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "vite build",
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",

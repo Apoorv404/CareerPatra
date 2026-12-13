@@ -4,8 +4,8 @@ import { once } from 'node:events'
 import { createApi } from '../src/api.js'
 import { emptyDraft } from '../../shared/draft.js'
 
-async function fixture(t) {
-  const api = createApi(':memory:')
+async function fixture(t, makePdf) {
+  const api = createApi(':memory:', makePdf)
   const server = api.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => {
@@ -18,6 +18,12 @@ async function fixture(t) {
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
       body: JSON.stringify(body),
     })
+    if (response.headers.get('content-type') === 'application/pdf') {
+      assert.equal(response.status, expected)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.match(response.headers.get('content-disposition'), /attachment.*resume.pdf/)
+      return response.text()
+    }
     const data = await response.json()
     assert.equal(response.status, expected, JSON.stringify(data))
     return { ...data, cookie: response.headers.get('set-cookie')?.split(';')[0] }
@@ -32,6 +38,7 @@ test('registration, session refresh, logout and login restore the saved résumé
   assert.equal(first.resume, null)
   assert.equal(first.version, 0)
   const draft = emptyDraft('Isha')
+  draft.contact.showSocialIcons = false
   const payload = { accountId: first.account.id, version: 0, draft, font: 'Lora' }
   assert.equal((await call('resume', payload, first.cookie)).version, 1)
   assert.deepEqual((await call('session', undefined, first.cookie)).resume.draft, draft)
@@ -57,4 +64,24 @@ test('account boundaries and optimistic versions prevent clobbering a saved draf
   await call('resume', { ...payload, draft: emptyDraft() }, a.cookie, 409)
   assert.equal((await call('session', undefined, b.cookie)).resume, null)
   assert.equal((await call('session', undefined, a.cookie)).resume.draft.contact.name, 'Isha')
+})
+
+test('PDF export renders only the signed-in account’s matching saved version', async t => {
+  const renders = []
+  const call = await fixture(t, async resume => {
+    renders.push(resume)
+    return Buffer.from('%PDF-test')
+  })
+  const user = await call('signup', credentials)
+  const request = { accountId: user.account.id, version: 0 }
+  await call('resume/pdf', request, '', 401)
+  await call('resume/pdf', request, user.cookie, 409)
+  const saved = { draft: emptyDraft('Isha'), font: 'Lora' }
+  await call('resume', { ...request, ...saved }, user.cookie)
+  await call('resume/pdf', request, user.cookie, 409)
+  await call('resume/pdf', { accountId: 'another', version: 1 }, user.cookie, 403)
+  assert.equal(renders.length, 0)
+  const pdf = await call('resume/pdf', { ...request, version: 1, draft: emptyDraft('Ignored') }, user.cookie)
+  assert.equal(pdf, '%PDF-test')
+  assert.deepEqual(renders, [saved])
 })

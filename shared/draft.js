@@ -14,6 +14,7 @@ export function emptyDraft(name = '') {
   return {
     contact: {
       name, location: '', email: '', phone: '',
+      showSocialIcons: true,
       links: ['GitHub', 'LinkedIn', 'Portfolio'].map(label => profile(label)),
     },
     sections: [
@@ -54,6 +55,7 @@ export function validDraft(value) {
   const linksValid = Array.isArray(contact?.links)
     ? contact.links.every(link => hasStrings(link, ['id', 'label', 'url']))
     : hasStrings(contact, ['website', 'github'])
+  if (contact?.showSocialIcons !== undefined && typeof contact.showSocialIcons !== 'boolean') return false
   return linksValid && hasStrings(contact, ['name', 'location', 'email', 'phone']) &&
     Array.isArray(value.sections) && value.sections.every(s =>
       hasStrings(s, ['id', 'name', 'kind']) && typeof s.visible === 'boolean' &&

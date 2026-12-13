@@ -1,4 +1,4 @@
-import { fonts } from '../../shared/fonts.js'
+import { defaultFont, fonts } from '../../shared/fonts.js'
 
 const key = 'careerpatra.appearance.v1'
 
@@ -8,10 +8,10 @@ export function loadAppearance(browser = window) {
     const saved = JSON.parse(browser.localStorage.getItem(key))
     return {
       theme: ['light', 'dark'].includes(saved?.theme) ? saved.theme : defaultTheme,
-      font: Object.hasOwn(fonts, saved?.font) ? saved.font : 'Classic',
+      font: Object.hasOwn(fonts, saved?.font) ? saved.font : defaultFont,
     }
   } catch {
-    return { theme: defaultTheme, font: 'Classic' }
+    return { theme: defaultTheme, font: defaultFont }
   }
 }
 

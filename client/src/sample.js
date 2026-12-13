@@ -80,6 +80,7 @@ export function savedGuestDraft(storage = window) {
   for (const key of Object.keys(legacyContact)) {
     if (saved.contact[key] !== legacyContact[key]) draft.contact[key] = saved.contact[key]
   }
+  draft.contact.showSocialIcons = saved.contact.showSocialIcons ?? true
   draft.contact.links = saved.contact.links.map(link =>
     link.url === legacyProfiles[link.label] ? { ...link, url: '' } : link
   )

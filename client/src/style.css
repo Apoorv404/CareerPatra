@@ -38,7 +38,7 @@
 }
 h1, h2 { margin: 0; letter-spacing: -.035em }
 button, input, textarea, select { font: inherit; color: inherit }
-button, .brand, .brand span, nav, [role=status], .bar, .row, .badge, .zoom, .point {
+button, .brand, nav, [role=status], .bar, .row, .badge, .zoom, .point {
   display: flex;
   align-items: center;
 }
@@ -59,16 +59,13 @@ svg { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.8 }
 header { background: var(--surface); border-bottom: 1px solid var(--border) }
 nav, main { width: min(92%, 1370px); margin: auto }
 nav { height: 72px; gap: 22px }
-.brand { font-size: 24px; letter-spacing: -1px; font-weight: 750; gap: 10px }
-.brand span {
-  background: #087967; color: white; border-radius: 10px;
-  width: 36px; height: 36px; justify-content: center;
-}
-.brand svg { width: 24px; height: 24px }
+.brand { font-size: 25px; letter-spacing: -.05em; font-weight: 760; gap: 9px }
+.brand img { flex: none }
+.brand-accent { color: var(--green) }
 .subtitle { padding: 3px 0 3px 21px; border-left: 1px solid var(--border); color: var(--muted); font-weight: 500 }
 [role=status] { margin-left: auto; color: var(--muted); gap: 6px; font-size: 13px }
 [role=status] svg, .link { color: var(--green) }
-.theme-toggle {
+.theme-toggle, .print-icon {
   width: 39px; height: 39px; border-radius: 10px; flex-shrink: 0;
   color: var(--muted); border: 1px solid var(--border);
 }
@@ -131,12 +128,11 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--green); out
 .entry-form .fields { margin: 8px 0 }
 .fields label:has(.wide) { grid-column: 1 / -1 }
 .fields > div { grid-column: 1 / -1 }
-article a { color: #11685e; text-underline-offset: .16em }
-article a:hover { color: #05433b; text-decoration-thickness: .13em }
+article a { color: #000; text-underline-offset: .16em }
+article a:hover { text-decoration-thickness: .13em }
 .contact-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center }
 .contact-line > * { padding-inline: .8em; line-height: 1.15; margin-block: .25em }
 .contact-line > * + * { border-left: 1px solid #94a0a8 }
-.contact-line a { color: inherit }
 .certifications .record + .record, .awards .record + .record { margin-top: .25em }
 textarea { resize: vertical; line-height: 1.45 }
 .point { gap: 4px }
@@ -166,25 +162,24 @@ textarea { resize: vertical; line-height: 1.45 }
 
 /* Relative to the paper width so zoom and narrow screens keep A4 proportions. */
 article {
-  min-height: 141.43cqw; padding: 6.5cqw 7.15cqw;
-  font: 1.78cqw/1.38 'Inter Variable', sans-serif;
+  min-height: 141.43cqw; padding: 4.286cqw 7.143cqw;
+  font-size: 1.78cqw; line-height: 1.38;
   color: #202b36; overflow-wrap: anywhere;
 }
 .identity { text-align: center; white-space: pre-wrap; font-size: .96em; line-height: 1.65 }
-.identity h1 { font-size: 3.05em; line-height: 1.15; margin-bottom: .18em; color: #172536 }
-.classic .identity h1 { font-family: Georgia, serif }
+.identity h1 { font-size: 3.05em; line-height: 1.15; margin-bottom: .12em; color: #000 }
 article h2 {
   font-size: 1.13em; text-transform: uppercase; letter-spacing: .1em;
-  color: #11685e; border-bottom: 1px solid; padding-bottom: .23em;
-  margin: 1.1em 0 .5em; break-after: avoid;
+  color: #000; border-bottom: 1px solid; padding-bottom: .23em;
+  margin: 1em 0 .42em; break-after: avoid;
 }
 .record { break-inside: avoid }
-.record + .record { margin-top: 1em }
+.record + .record { margin-top: .7em }
 .record .row { align-items: baseline; gap: 1em }
 .education-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1em }
 .education-heading > :last-child { flex-shrink: 0; max-width: 44%; text-align: right }
 .education-heading span { color: #445263 }
-.record b { font-size: 1.08em }
+.record b { font-size: 1.08em; color: #000 }
 time { flex-shrink: 0; max-width: 45%; font-size: .94em; font-weight: 500 }
 em { color: #445263 }
 ul { padding-left: 1.55em; margin: .34em 0 0 }
@@ -207,8 +202,8 @@ li { padding-left: .15em; margin-top: .17em; white-space: pre-line }
 @media screen and (max-width: 560px) {
   nav { gap: 6px; height: 64px }
   .brand { font-size: 20px; gap: 6px }
-  .brand span { width: 30px; height: 30px }
-  .theme-toggle { width: 36px; height: 36px }
+  .brand img { width: 30px; height: 30px }
+  .theme-toggle, .print-icon { width: 36px; height: 36px }
   .toolbar { height: auto; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
   .toolbar h2 { flex: 1 0 65% }
   .toolbar > span { order: 1 }
@@ -240,7 +235,7 @@ li { padding-left: .15em; margin-top: .17em; white-space: pre-line }
   .toolbar { gap: 5px }
 }
 
-@page { size: A4; margin: 13.65mm 15mm }
+@page { size: A4; margin: 9mm 15mm }
 @media print {
   :root { background: white }
   header, .editor, .toolbar, .name-hint { display: none }
@@ -249,4 +244,12 @@ li { padding-left: .15em; margin-top: .17em; white-space: pre-line }
     overflow: visible; box-shadow: none; padding: 0; margin: 0; container-type: normal;
   }
   article { padding: 0; min-height: 0; font-size: 10.6pt }
+}
+
+/* Leave no page margin for browser headers. Repeat the same spacing inside each printed page. */
+@supports (box-decoration-break: clone) {
+  @page { margin: 0 }
+  @media print {
+    article { padding: 9mm 15mm; box-decoration-break: clone }
+  }
 }

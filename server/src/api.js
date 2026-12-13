@@ -1,12 +1,13 @@
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
+import { renderPdf } from './pdf.js'
 import { validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 import { openDatabase, register, authenticate, startSession, readSession, endSession, sessionSeconds } from './accounts.js'
 
 const cookie = 'careerpatra_session'
 
-export function createApi(directory) {
+export function createApi(directory, makePdf = renderPdf) {
   const api = express()
   api.disable('x-powered-by')
   const db = openDatabase(directory)
@@ -66,6 +67,29 @@ export function createApi(directory) {
       .run(JSON.stringify({ draft, font }), account.id, version)
     if (!result.changes) return res.status(409).json({ error: 'A newer résumé exists. Reload to open it.' })
     res.json({ version: version + 1 })
+  })
+
+  const exportLimit = rateLimit({
+    windowMs: 60000, limit: 6,
+    message: { error: 'Please wait a minute before downloading another PDF.' },
+  })
+  api.post('/resume/pdf', exportLimit, async (req, res) => {
+    const { account, resume, version } = readSession(db, req.token)
+    if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
+    if (account.id !== req.body?.accountId) {
+      return res.status(403).json({ error: 'Your signed-in account changed.' })
+    }
+    if (!resume || version !== req.body.version) {
+      return res.status(409).json({ error: 'The saved résumé changed. Reload before downloading.' })
+    }
+
+    try {
+      const pdf = await makePdf(resume)
+      res.attachment('resume.pdf').send(pdf)
+    } catch (err) {
+      console.error('PDF export failed:', err.name)
+      res.status(503).json({ error: 'PDF download unavailable. Use the print button to save as PDF.' })
+    }
   })
 
   api.post('/logout', (req, res) => {

@@ -1,22 +1,19 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Layers, Sun, Moon } from 'lucide-react'
-import { session } from './account'
+import { Sun, Moon } from 'lucide-react'
+import { request, session } from './account'
 import { loadAppearance, saveAppearance } from './appearance'
 import Workspace from './Workspace'
 import Landing from './Landing'
 import Auth from './Auth'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/lora'
-import '@fontsource-variable/roboto-slab'
-import '@fontsource-variable/source-sans-3'
-import './style.css'
 import './landing.css'
 
 function App() {
   const [appearance, setAppearance] = useState(() => loadAppearance())
   const [appearanceSaved, setAppearanceSaved] = useState(true)
   const [user, setUser] = useState(null)
+  const [leaving, setLeaving] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const [editing, setEditing] = useState(false)
   const [authMode, setAuthMode] = useState(null)
   const [loadError, setLoadError] = useState('')
@@ -33,12 +30,26 @@ function App() {
   }
 
   function show(next, editor) {
+    setLogoutError('')
     setUser(next)
     setEditing(editor)
     setAuthMode(null)
     setLoadError('')
     window.history.replaceState(null, '', location.pathname + (editor ? '#builder' : ''))
     window.scrollTo(0, 0)
+  }
+
+  async function logOut() {
+    setLeaving(true)
+    setLogoutError('')
+    try {
+      await request('logout', 'POST')
+      show({ account: null }, false)
+    } catch (error) {
+      setLogoutError(error.message)
+    } finally {
+      setLeaving(false)
+    }
   }
 
   async function restore() {
@@ -53,7 +64,10 @@ function App() {
   }
   useEffect(() => { restore() }, [])
 
-  const brand = <div className="brand"><span><Layers /></span>CareerPatra</div>
+  const brand = <div className="brand">
+    <img src="/careerpatra.svg" width="40" height="40" alt="" />
+    <span>Career<span className="brand-accent">Patra</span></span>
+  </div>
   const theme = <button className="theme-toggle" aria-label="Dark mode" aria-pressed={dark}
     title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
     onClick={() => updateAppearance({ theme: dark ? 'light' : 'dark' })}>
@@ -70,12 +84,13 @@ function App() {
   </div>
 
   return <>
+    {logoutError && <div role="alert" className="notice">{logoutError}</div>}
     {!appearanceSaved && <div role="alert" className="notice">Appearance settings could not be saved.</div>}
     {editing ? <Workspace key={user.account?.id || 'guest'} user={user} appearance={appearance}
       updateAppearance={updateAppearance} openAuth={setAuthMode}
-      onExit={logout => show({ account: logout ? null : user.account }, false)}>
+      leaving={leaving} onLogout={logOut} onHome={() => show({ account: user.account }, false)}>
       {brand}{theme}
-    </Workspace> : <Landing loggedIn={Boolean(user.account)} openAuth={setAuthMode}
+    </Workspace> : <Landing account={user.account} leaving={leaving} onLogout={logOut} openAuth={setAuthMode}
       start={() => user.account ? restore() : show({ account: null }, true)}>
       {brand}{theme}
     </Landing>}

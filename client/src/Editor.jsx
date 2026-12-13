@@ -121,6 +121,7 @@ const contactFields = {
 export default function Editor({ draft, change }) {
   const [expanded, expand] = useState('contact')
   const { contact, sections } = draft
+  const editContact = changes => change({ ...draft, contact: { ...contact, ...changes } })
   const setSections = sections => change({ ...draft, sections })
   const toggle = id => expand(expanded === id ? null : id)
 
@@ -140,9 +141,9 @@ export default function Editor({ draft, change }) {
       {expanded === 'contact' && <div className="fields content">
         {Object.entries(contactFields).map(([key, label]) =>
           <Field key={key} label={label} value={contact[key]} placeholder={contactExample[key]}
-            change={value => change({ ...draft, contact: { ...contact, [key]: value } })} />
+            change={value => editContact({ [key]: value })} />
         )}
-        <ProfileEditor links={contact.links} update={links => change({ ...draft, contact: { ...contact, links } })} />
+        <ProfileEditor links={contact.links} showIcons={contact.showSocialIcons} editContact={editContact} />
       </div>}
     </div>
     <div className="row sections-heading">

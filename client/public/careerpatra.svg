@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>CareerPatra</title>
+  <style>
+    .letter { fill: #087967 }
+    .wing { fill: #0a9984 }
+    .fold { fill: #30c4a5 }
+    @media (prefers-color-scheme: dark) {
+      .letter { fill: #67dfc2 }
+      .wing { fill: #27bba4 }
+      .fold { fill: #a1f5dc }
+    }
+  </style>
+  <path class="letter" d="M40 9.25A28 28 0 1 0 54.75 24L44 35.5A15 15 0 1 1 28.5 20Z"/>
+  <path class="fold" d="M20 26.5 62 2 30.5 31.5Z"/>
+  <path class="wing" d="M62 2 37.5 44 32.5 33.5Z"/>
+</svg>
