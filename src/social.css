@@ -1,0 +1,67 @@
+.social {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.social strong span { margin-left: 5px; color: #637281; font-size: 12px; font-weight: 500 }
+.social .link { padding: 6px 10px; background: #e5f5f0 }
+.social-row, .social-input, .platform, .social-input a { display: flex; align-items: center }
+.social-row { gap: 5px }
+.social-row .tool { flex-shrink: 0 }
+.social-row .tool:hover { background: #fef0ef; color: #a53732 }
+.social-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #d5dce2;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.social-input:focus-within { outline: 2px solid var(--green); outline-offset: -1px }
+.social-input:has([aria-invalid=true]) { border-color: #b94b45 }
+.social-input input, .social-input select {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+  height: 40px;
+  font-size: 13px;
+  outline: none;
+}
+.platform {
+  position: relative;
+  flex: 0 0 149px;
+  background: #f5f8f9;
+  border-right: 1px solid var(--border);
+}
+.platform select {
+  appearance: none;
+  cursor: pointer;
+  padding: 0 24px 0 36px;
+  background: transparent;
+  font-weight: 550;
+}
+.platform svg { position: absolute; left: 11px; pointer-events: none }
+.platform svg:last-child { left: auto; right: 7px; width: 15px; color: #607080 }
+.social-input a { padding: 0 9px; color: var(--green); height: 40px }
+.social-input a:focus-visible { outline-offset: -3px }
+.social-input a:hover { background: #e5f5f0 }
+.profile-links, .profile-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+}
+.profile-links { flex-wrap: wrap; column-gap: 1.25em; font-weight: 550 }
+.profile-links:not(:empty) { margin-top: .3em }
+.profile-links svg { width: 1.1em; height: 1.1em }
+@container (max-width: 395px) {
+  .social-input { flex-wrap: wrap }
+  .platform { flex-basis: 100%; border-right: none; border-bottom: 1px solid var(--border) }
+  .social-input input { flex: 1 }
+  .social-row { align-items: start }
+  .social-row .tool { margin-top: 4px }
+}
