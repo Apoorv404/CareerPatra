@@ -44,7 +44,7 @@ async function fixture(t, makePdf) {
     server.close()
     await api.locals.db.close()
   })
-  return async (path, body, cookie = '', expected = 200) => {
+  return async (path, body, cookie = '', expected = 200, filename) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
       method: { session: 'GET', stats: 'GET', resume: 'PUT', account: 'DELETE' }[path] ?? 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
@@ -53,7 +53,9 @@ async function fixture(t, makePdf) {
     if (response.headers.get('content-type') === 'application/pdf') {
       assert.equal(response.status, expected)
       assert.equal(response.headers.get('cache-control'), 'no-store')
-      assert.match(response.headers.get('content-disposition'), /attachment.*resume.pdf/)
+      const disposition = response.headers.get('content-disposition')
+      assert.match(disposition, /^attachment; filename=.*Resume\.pdf/)
+      if (filename) assert.equal(disposition, 'attachment; filename=' + filename)
       return response.text()
     }
     const data = await response.json()
@@ -175,13 +177,14 @@ test('PDF export renders only the signed-in account’s matching saved version',
   const request = { accountId: user.account.id, version: 0 }
   await call('resume/pdf', request, '', 401)
   await call('resume/pdf', request, user.cookie, 409)
-  const saved = { draft: emptyDraft('Isha'), font: 'Lora' }
+  const saved = { draft: emptyDraft('Isha Patil'), font: 'Lora' }
   await call('resume', { ...request, ...saved }, user.cookie)
   await call('resume/pdf', request, user.cookie, 409)
   await call('resume/pdf', { accountId: 'another', version: 1 }, user.cookie, 403)
   assert.equal(renders.length, 0)
   assert.equal((await call('stats')).resumesGenerated, 0)
-  const pdf = await call('resume/pdf', { ...request, version: 1, draft: emptyDraft('Ignored') }, user.cookie)
+  const pdf = await call('resume/pdf', { ...request, version: 1, draft: emptyDraft('Ignored') },
+    user.cookie, 200, 'Isha_Patil_Resume.pdf')
   assert.equal(pdf, '%PDF-test')
   assert.deepEqual(renders, [saved])
 })

@@ -4,6 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import { createPdfQueue, renderPdf } from './pdf.js'
 import { repeatedPlatforms, validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
+import { resumeFilename } from '../../shared/resumeFilename.js'
 import {
   register, authenticate, startSession, readSession, endSession, deleteAccount, sessionSeconds,
 } from './accounts.js'
@@ -117,7 +118,7 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
         // A statistics failure should never block a completed PDF.
         console.error('Could not count PDF export:', err.name)
       }
-      res.attachment('resume.pdf').send(pdf)
+      res.attachment(resumeFilename(res.locals.resume.draft.contact.name)).send(pdf)
     } catch (err) {
       if (res.destroyed) return
       console.error('PDF export failed:', err.name)

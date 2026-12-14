@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CheckCheck, CloudCheck, Download, House, Printer } from 'lucide-react'
 import { defaultFont } from '../../shared/fonts.js'
 import { emptyDraft } from '../../shared/draft.js'
+import { resumeFilename } from '../../shared/resumeFilename.js'
 import { saveDraft } from './draft'
 import { savedGuestDraft } from './sample'
 import { autosave, request } from './account'
@@ -9,11 +10,6 @@ import AccountMenu from './AccountMenu'
 import Editor from './Editor'
 import Preview from './Preview'
 import { ReviewButton, SupportButton } from './Upcoming'
-
-async function printResume() {
-  await document.fonts.ready
-  window.print()
-}
 
 export default function Workspace({ user, appearance, updateAppearance, children, openAuth, leaving, onLogout, onHome, onDelete }) {
   const { account, resume, version } = user
@@ -61,6 +57,17 @@ export default function Workspace({ user, appearance, updateAppearance, children
     }
   }
 
+  async function printResume() {
+    await document.fonts.ready
+    const title = document.title
+    try {
+      document.title = resumeFilename(draft.contact.name).slice(0, -4)
+      window.print()
+    } finally {
+      document.title = title
+    }
+  }
+
   async function downloadPdf() {
     const controller = new AbortController()
     setDownload(controller)
@@ -72,7 +79,7 @@ export default function Workspace({ user, appearance, updateAppearance, children
       if (controller.signal.aborted) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(pdf)
-      link.download = 'resume.pdf'
+      link.download = resumeFilename(draft.contact.name)
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60000)
     } catch (err) {
