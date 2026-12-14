@@ -6,6 +6,7 @@ import {
 import { bullet, entry, section, scoreTypes } from '../../shared/draft.js'
 import { moveSection, remove, replace, webLink } from './draft'
 import { ProfileEditor } from './SocialLinks'
+import ReorderList from './ReorderList'
 import { educationDates, scoreValue } from './education'
 import { contactExample, examples } from './examples'
 
@@ -151,12 +152,14 @@ export default function Editor({ draft, change }) {
       <h2>Sections</h2>
       <button className="link" onClick={addSection}><Plus />Add section</button>
     </div>
-    {sections.map((s, i) => {
+    <ReorderList items={sections} onChange={setSections} rowClass="card" getName={s => s.name || 'Untitled section'}>
+    {(s, i, handle) => {
       const open = expanded === s.id
       const name = s.name || 'Untitled section'
       const patch = changes => setSections(replace(sections, { ...s, ...changes }))
-      return <div className="card" key={s.id}>
+      return <>
         <div className={'bar' + (s.visible ? '' : ' muted')}>
+          {handle}
           <Toggle icon={icons[s.kind] || FileText} name={name} open={open} toggle={() => toggle(s.id)} />
           <Tool icon={ArrowUp} label={'Move ' + name + ' up'} disabled={i === 0}
             onClick={() => setSections(moveSection(sections, s.id, -1))} />
@@ -185,7 +188,8 @@ export default function Editor({ draft, change }) {
             }}>Delete section</button>}
           </div>
         </div>}
-      </div>
-    })}
+      </>
+    }}
+    </ReorderList>
   </div>
 }

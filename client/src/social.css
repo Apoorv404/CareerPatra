@@ -27,6 +27,7 @@
 .social .link { padding: 6px 10px; background: var(--tint) }
 .social-row, .social-input, .platform, .social-input a { display: flex; align-items: center }
 .social-row { gap: 5px }
+.social-item { min-width: 0; border-radius: 8px }
 .social-row .tool { flex-shrink: 0 }
 .social-row .tool:hover { background: var(--danger-tint); color: var(--danger) }
 .social-input {
@@ -81,10 +82,10 @@
   justify-content: center;
   gap: .32em;
 }
-.profile-links { flex-wrap: wrap; column-gap: 1.25em; font-weight: 550 }
+.profile-links { flex-wrap: wrap; column-gap: 1.25em; font-weight: 400 }
 .profile-links:not(:empty) { margin-top: .3em }
 .profile-links svg { width: 1.1em; height: 1.1em }
-@container (max-width: 395px) {
+@container (max-width: 430px) {
   .custom-platform input.custom-name { flex-basis: 100% }
   .social-input { flex-wrap: wrap }
   .platform { flex-basis: 100%; border-right: none; border-bottom: 1px solid var(--border) }

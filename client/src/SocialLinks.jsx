@@ -4,10 +4,11 @@ import { duplicatePlatform, profile } from '../../shared/draft.js'
 import { platforms, profileInput, profilePrefixes, remove, replace, webLink } from './draft'
 import './social.css'
 import { profileExamples } from './examples'
+import ReorderList from './ReorderList'
 
 const icons = { GitHub: Github, LinkedIn: Linkedin, HackerRank: SquareCode, LeetCode: CodeXml, Portfolio: Globe }
 
-function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons }) {
+function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons, handle }) {
   const input = useRef(null)
   const [starter, setStarter] = useState('')
   const [rejected, setRejected] = useState(null)
@@ -63,8 +64,9 @@ function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons }) {
     edit('url', next.url)
   }
 
-  return <div>
+  return <>
     <div className="social-row">
+      {handle}
       <div className={custom ? 'social-input custom-platform' : 'social-input'}>
         <div className="platform">
           {showIcons && <Icon aria-hidden="true" />}
@@ -98,7 +100,7 @@ function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons }) {
     {(message || invalid) && <small role="alert" id={errorId} className="danger">
       {message || 'Enter a web address such as ' + example + '.'}
     </small>}
-  </div>
+  </>
 }
 
 export function ProfileEditor({ links, showIcons = true, editContact }) {
@@ -123,9 +125,12 @@ export function ProfileEditor({ links, showIcons = true, editContact }) {
       <button className="link" disabled={links.length >= platforms.length}
         onClick={addLink}><Plus />Add link</button>
     </div>
-    {links.map(link => <ProfileRow key={link.id} link={link} links={links} showIcons={showIcons} autoFocus={link.id === addedId}
-      change={updated => update(replace(links, updated))}
-      onRemove={() => update(remove(links, link.id))} />)}
+    <ReorderList items={links} onChange={update} rowClass="social-item" getName={link => link.label || 'custom link'}>
+      {(link, i, handle) => <ProfileRow link={link} links={links} handle={handle}
+        showIcons={showIcons} autoFocus={link.id === addedId}
+        change={updated => update(replace(links, updated))}
+        onRemove={() => update(remove(links, link.id))} />}
+    </ReorderList>
   </div>
 }
 
