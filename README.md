@@ -48,6 +48,12 @@ The Dockerfile builds the React app, installs Chromium and starts Express as a n
 
 For another Docker host, provide the five PostgreSQL variables from `server/.env.hosted` at runtime, configure `PORT` and set `CAREERPATRA_PROXY_HOPS` for the trusted proxy chain. The image listens on port 3000 by default.
 
+## Optional support link
+
+Both **Support me** links open [Apoorv’s Buy Me a Chai page](https://buymeachai.in/apoorv) by default. Editing and exporting remain free.
+
+To change the destination, set `VITE_SUPPORT_URL` to a public HTTPS page in `client/.env.local` and restart Vite. For Render, set the same environment variable and rebuild the service. For other Docker hosts, pass it as a build argument. An invalid override disables both links.
+
 ## Phase 2 · Planned AI review
 
 A future FastAPI `POST /review` endpoint will receive visible résumé content with contact details removed. Suggestions will reference bullet IDs and ask for missing facts instead of inventing experience or metrics. Each edit will require the user's approval.

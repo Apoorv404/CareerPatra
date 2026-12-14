@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCheck, CloudCheck, Download, Printer } from 'lucide-react'
+import { CheckCheck, CloudCheck, Download, House, Printer } from 'lucide-react'
 import { defaultFont } from '../../shared/fonts.js'
 import { emptyDraft } from '../../shared/draft.js'
 import { saveDraft } from './draft'
@@ -99,6 +99,10 @@ export default function Workspace({ user, appearance, updateAppearance, children
     <header>
       <nav className="builder-nav">
         {children}
+        <div className="builder-links">
+          <button onClick={() => leave(onHome)} disabled={blocked}><House aria-hidden="true" />Home</button>
+          <SupportButton />
+        </div>
         <div role="status" className={status === 'failed' ? 'danger' : ''}>
           {status === 'saved' && (account ? <CloudCheck /> : <CheckCheck />)}
           {messages[status]}
@@ -115,8 +119,6 @@ export default function Workspace({ user, appearance, updateAppearance, children
       </nav>
     </header>
     <div className="account-strip">
-      <button onClick={() => leave(onHome)} disabled={blocked}>Home</button>
-      <SupportButton />
       {!account && <>
         <span>Saved on this browser only</span>
         <button onClick={() => openAuth('login')}>Log in</button>

@@ -7,6 +7,7 @@ COPY server/package.json server/
 RUN npm ci --no-audit --no-fund
 COPY client/ client/
 COPY shared/ shared/
+ARG VITE_SUPPORT_URL
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runtime

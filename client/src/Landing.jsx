@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { request } from './account'
-import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, FilePenLine, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, FilePenLine, Github, SlidersHorizontal } from 'lucide-react'
 import AccountMenu from './AccountMenu'
 import { SupportButton } from './Upcoming'
 
@@ -96,7 +96,19 @@ export default function Landing({ children, start, account, leaving, onLogout, o
           <div><h2>{title}</h2><p>{text}</p></div>
         </div>)}
       </div>
-      <footer className="landing-footer"><SupportButton /></footer>
     </main>
+    <footer className="landing-footer">
+      <div className="footer-credit">
+        <img src="/careerpatra.svg" width="28" height="28" alt="" />
+        <span>© {new Date().getFullYear()} CareerPatra</span>
+      </div>
+      <div className="footer-support">
+        <span>Made by <a className="footer-author" href="https://github.com/Apoorv404"
+          target="_blank" rel="noopener noreferrer" aria-label="Apoorv on GitHub">
+          Apoorv <Github aria-hidden="true" />
+        </a></span>
+        <SupportButton />
+      </div>
+    </footer>
   </div>
 }
