@@ -1,7 +1,7 @@
 import { validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 
-export async function request(path, method = 'GET', body) {
+export async function request(path, method = 'GET', body, signal = AbortSignal.timeout(15000)) {
   let response
   let data
   try {
@@ -9,7 +9,7 @@ export async function request(path, method = 'GET', body) {
       method,
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(path === 'resume/pdf' ? 30000 : 15000),
+      signal,
     })
     if (response.ok && response.headers.get('Content-Type')?.startsWith('application/pdf')) {
       return await response.blob()

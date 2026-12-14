@@ -1,9 +1,12 @@
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
-import { renderPdf } from './pdf.js'
-import { validDraft } from '../../shared/draft.js'
+import { createPdfQueue, renderPdf } from './pdf.js'
+import { repeatedPlatforms, validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
-import { openDatabase, register, authenticate, startSession, readSession, endSession, sessionSeconds } from './accounts.js'
+import {
+  openDatabase, register, authenticate, startSession, readSession, endSession, sessionSeconds,
+  readStats, countExport,
+} from './accounts.js'
 
 const cookie = 'careerpatra_session'
 
@@ -28,6 +31,7 @@ export function createApi(directory, makePdf = renderPdf) {
   api.use(express.json({ limit: '512kb' }))
 
   api.get('/session', (req, res) => res.json(readSession(db, req.token)))
+  api.get('/stats', (req, res) => res.json(readStats(db)))
 
   const limit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30,
@@ -54,7 +58,7 @@ export function createApi(directory, makePdf = renderPdf) {
   })
 
   api.put('/resume', (req, res) => {
-    const { account } = readSession(db, req.token)
+    const { account, resume } = readSession(db, req.token)
     if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
     const { accountId, version, draft, font } = req.body ?? {}
     // The cookie identifies the owner. The ID check detects an account switch in another tab.
@@ -63,17 +67,26 @@ export function createApi(directory, makePdf = renderPdf) {
       || typeof font !== 'string' || !Object.hasOwn(fonts, font)) {
       return res.status(400).json({ error: 'Invalid résumé data.' })
     }
+    const repeated = repeatedPlatforms(draft.contact.links)
+    if (repeated.size) {
+      const previous = repeatedPlatforms(resume?.draft.contact.links ?? [])
+      if ([...repeated].some(key => !previous.has(key))) {
+        return res.status(400).json({ error: 'Use each social platform only once.' })
+      }
+    }
     const result = db.prepare('UPDATE users SET resume = ?, version = version + 1 WHERE id = ? AND version = ?')
       .run(JSON.stringify({ draft, font }), account.id, version)
     if (!result.changes) return res.status(409).json({ error: 'A newer résumé exists. Reload to open it.' })
     res.json({ version: version + 1 })
   })
 
+  const enqueuePdf = createPdfQueue(makePdf)
   const exportLimit = rateLimit({
     windowMs: 60000, limit: 6,
+    keyGenerator: (req, res) => res.locals.accountId,
     message: { error: 'Please wait a minute before downloading another PDF.' },
   })
-  api.post('/resume/pdf', exportLimit, async (req, res) => {
+  api.post('/resume/pdf', (req, res, next) => {
     const { account, resume, version } = readSession(db, req.token)
     if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
     if (account.id !== req.body?.accountId) {
@@ -83,10 +96,25 @@ export function createApi(directory, makePdf = renderPdf) {
       return res.status(409).json({ error: 'The saved résumé changed. Reload before downloading.' })
     }
 
+    res.locals.accountId = account.id
+    res.locals.resume = resume
+    next()
+  }, exportLimit, async (req, res) => {
+    const controller = new AbortController()
+    res.once('close', () => controller.abort())
+    if (res.destroyed) return
     try {
-      const pdf = await makePdf(resume)
+      const pdf = await enqueuePdf(res.locals.resume, controller.signal)
+      if (res.destroyed) return
+      try {
+        countExport(db)
+      } catch (err) {
+        // A statistics failure should never block a completed PDF.
+        console.error('Could not count PDF export:', err.name)
+      }
       res.attachment('resume.pdf').send(pdf)
     } catch (err) {
+      if (res.destroyed) return
       console.error('PDF export failed:', err.name)
       res.status(503).json({ error: 'PDF download unavailable. Use the print button to save as PDF.' })
     }

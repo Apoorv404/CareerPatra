@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { request } from './account'
 import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, FilePenLine, SlidersHorizontal } from 'lucide-react'
 import AccountMenu from './AccountMenu'
 import { SupportButton } from './Upcoming'
@@ -7,6 +9,33 @@ const benefits = [
   [CloudCheck, 'Pick up where you left off', 'Log in on another device to open your latest saved résumé.'],
   [Download, 'Export a clean PDF', 'Print or save an A4 résumé for free, with no watermark.'],
 ]
+
+function LandingStats() {
+  const [stats, setStats] = useState(null)
+  useEffect(() => {
+    async function refresh() {
+      if (document.hidden) return
+      try {
+        setStats(await request('stats'))
+      } catch {
+        // Keep the last known totals and retry on the next refresh.
+      }
+    }
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    const timer = setInterval(refresh, 60000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      clearInterval(timer)
+    }
+  }, [])
+
+  if (!stats) return null
+  return <dl className="landing-stats">
+    <div><dt>Registered users</dt><dd>{stats.registeredUsers.toLocaleString()}</dd></div>
+    <div><dt>Résumés generated</dt><dd>{stats.resumesGenerated.toLocaleString()}</dd></div>
+  </dl>
+}
 
 function SamplePage() {
   return <div className="showcase" aria-hidden="true">
@@ -57,6 +86,7 @@ export default function Landing({ children, start, account, leaving, onLogout, o
             {!loggedIn && <button className="guest-action" onClick={start}>Continue as guest</button>}
           </div>
           {!loggedIn && <small>Guest drafts stay in this browser. Sign up to save across devices.</small>}
+          <LandingStats />
         </div>
         <SamplePage />
       </div>

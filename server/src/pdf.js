@@ -3,7 +3,42 @@ import { chromium } from 'playwright-core'
 
 const dist = resolve(import.meta.dirname, '../../client/dist')
 const origin = 'https://print.invalid'
-let active = 0
+
+export function createPdfQueue(render, concurrency = 2) {
+  let active = 0
+  const waiting = new Set()
+
+  return async function enqueue(resume, signal) {
+    signal.throwIfAborted()
+    if (active < concurrency) {
+      active++
+    } else {
+      await new Promise((resolve, reject) => {
+        function cancel() {
+          waiting.delete(start)
+          reject(signal.reason)
+        }
+        function start() {
+          waiting.delete(start)
+          signal.removeEventListener('abort', cancel)
+          resolve()
+        }
+        waiting.add(start)
+        signal.addEventListener('abort', cancel, { once: true })
+      })
+    }
+
+    try {
+      signal.throwIfAborted()
+      return await render(resume, signal)
+    } finally {
+      // Hand the occupied slot directly to the oldest waiting request.
+      const next = waiting.values().next().value
+      if (next) next()
+      else active--
+    }
+  }
+}
 
 // Resolve only the built template, scripts, styles and fonts. Never fetch a résumé URL.
 async function localAsset(route) {
@@ -19,16 +54,17 @@ async function localAsset(route) {
   }
 }
 
-export async function renderPdf(resume) {
-  if (active >= 2) throw new Error('PDF renderer is busy')
-  active++
+export async function renderPdf(resume, signal) {
   let browser
   let timer
+  const close = () => browser?.close().catch(() => {})
   try {
     const executablePath = process.env.CAREERPATRA_CHROME_PATH
     const chrome = executablePath ? { executablePath } : { channel: 'chrome' }
     browser = await chromium.launch({ ...chrome, chromiumSandbox: true, timeout: 10000 })
-    timer = setTimeout(() => browser.close().catch(() => {}), 15000)
+    signal.throwIfAborted()
+    signal.addEventListener('abort', close, { once: true })
+    timer = setTimeout(close, 15000)
     const page = await browser.newPage({ serviceWorkers: 'block' })
     await page.route('**/*', localAsset)
     await page.emulateMedia({ media: 'print' })
@@ -39,7 +75,7 @@ export async function renderPdf(resume) {
     })
   } finally {
     clearTimeout(timer)
-    await browser?.close().catch(() => {})
-    active--
+    signal.removeEventListener('abort', close)
+    await close()
   }
 }

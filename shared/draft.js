@@ -6,6 +6,58 @@ export function profile(label, url = '') {
   return { id: crypto.randomUUID(), label, url }
 }
 
+export const profilePrefixes = {
+  GitHub: 'https://github.com/',
+  LinkedIn: 'https://linkedin.com/in/',
+  HackerRank: 'https://hackerrank.com/profile/',
+  LeetCode: 'https://leetcode.com/u/',
+  Portfolio: 'https://',
+}
+
+export const platforms = Object.keys(profilePrefixes)
+const domains = new Map(platforms.filter(name => name !== 'Portfolio')
+  .map(name => [new URL(profilePrefixes[name]).hostname, name.toLowerCase()]))
+
+function platformKeys({ label, url }) {
+  const keys = new Set()
+  const name = label.normalize('NFKC').replace(/\s/g, '').toLowerCase()
+  if (name) keys.add(name)
+  if (!url.trim()) return keys
+  let address
+  try {
+    address = new URL(url.includes(':') ? url.trim() : 'https://' + url.trim())
+  } catch {
+    return keys
+  }
+  if (address && ['https:', 'http:'].includes(address.protocol)) {
+    const host = address.hostname.replace(/^www\./, '').replace(/\.$/, '')
+    if (host.includes('.')) {
+      const domain = [...domains.keys()].find(site => host === site || host.endsWith('.' + site))
+      keys.add(domains.get(domain) ?? host)
+    }
+  }
+  return keys
+}
+
+export function duplicatePlatform(links, candidate) {
+  const keys = platformKeys(candidate)
+  return links.some(link => link.id !== candidate.id &&
+    [...platformKeys(link)].some(key => keys.has(key)))
+}
+
+// Older drafts can retain existing conflicts while their owners correct them.
+export function repeatedPlatforms(links) {
+  const seen = new Set()
+  const repeated = new Set()
+  for (const link of links) {
+    for (const key of platformKeys(link)) {
+      if (seen.has(key)) repeated.add(key)
+      seen.add(key)
+    }
+  }
+  return repeated
+}
+
 export function extraSections() {
   return [section('Certifications', 'certifications'), section('Honours and Awards', 'awards')]
 }
@@ -13,7 +65,7 @@ export function extraSections() {
 export function emptyDraft(name = '') {
   return {
     contact: {
-      name, location: '', email: '', phone: '',
+      name, title: '', location: '', email: '', phone: '',
       showSocialIcons: true,
       links: ['GitHub', 'LinkedIn', 'Portfolio'].map(label => profile(label)),
     },
@@ -56,6 +108,7 @@ export function validDraft(value) {
     ? contact.links.every(link => hasStrings(link, ['id', 'label', 'url']))
     : hasStrings(contact, ['website', 'github'])
   if (contact?.showSocialIcons !== undefined && typeof contact.showSocialIcons !== 'boolean') return false
+  if (contact?.title !== undefined && typeof contact.title !== 'string') return false
   return linksValid && hasStrings(contact, ['name', 'location', 'email', 'phone']) &&
     Array.isArray(value.sections) && value.sections.every(s =>
       hasStrings(s, ['id', 'name', 'kind']) && typeof s.visible === 'boolean' &&

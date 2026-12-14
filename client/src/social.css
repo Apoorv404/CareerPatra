@@ -67,6 +67,14 @@
 .social-input a { padding: 0 9px; color: var(--green); height: 40px }
 .social-input a:focus-visible { outline-offset: -3px }
 .social-input a:hover { background: var(--tint) }
+.custom-platform { flex-wrap: wrap }
+.custom-platform .platform { border-bottom: 1px solid var(--border) }
+.custom-platform input { flex: 1 }
+.custom-platform input.custom-name {
+  flex-basis: calc(100% - 149px);
+  border-bottom: 1px solid var(--border);
+}
+.profile-links a { max-width: 100% }
 .profile-links, .profile-links a {
   display: flex;
   align-items: center;
@@ -77,6 +85,7 @@
 .profile-links:not(:empty) { margin-top: .3em }
 .profile-links svg { width: 1.1em; height: 1.1em }
 @container (max-width: 395px) {
+  .custom-platform input.custom-name { flex-basis: 100% }
   .social-input { flex-wrap: wrap }
   .platform { flex-basis: 100%; border-right: none; border-bottom: 1px solid var(--border) }
   .social-input input { flex: 1 }

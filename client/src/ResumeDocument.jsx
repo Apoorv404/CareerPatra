@@ -9,9 +9,10 @@ import { ProfileLinks } from './SocialLinks'
 import { educationDates, formatScore } from './education'
 
 function ContactHeader({ contact }) {
-  const { name, location, email, phone, links } = contact
+  const { name, title, location, email, phone, links } = contact
   return <div className="identity">
     {name.trim() ? <h1>{name}</h1> : <h1 className="name-hint">Your Name</h1>}
+    {title?.trim() && <div className="professional-title">{title.trim()}</div>}
     <div className="contact-line">
       {location.trim() && <span>{location}</span>}
       {email.trim() && <a href={'mailto:' + email.trim()}>{email}</a>}

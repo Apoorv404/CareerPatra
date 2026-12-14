@@ -1,22 +1,14 @@
 import { formatScore } from './education.js'
-import { educationFields, extraSections, profile, validDraft } from '../../shared/draft.js'
+import { educationFields, extraSections, profile, profilePrefixes, validDraft } from '../../shared/draft.js'
 
 // Keep the original storage key so returning users can open their saved draft.
 const key = 'folio.draft.v1'
 
-export const profilePrefixes = {
-  GitHub: 'https://github.com/',
-  LinkedIn: 'https://linkedin.com/in/',
-  HackerRank: 'https://hackerrank.com/profile/',
-  LeetCode: 'https://leetcode.com/u/',
-  Portfolio: 'https://',
-}
-
-export const platforms = Object.keys(profilePrefixes)
+export { platforms, profilePrefixes } from '../../shared/draft.js'
 
 // The suggested part belongs to the editor until a user adds a destination.
 export function profileInput(label, value) {
-  const prefix = profilePrefixes[label] || ''
+  const prefix = Object.hasOwn(profilePrefixes, label) ? profilePrefixes[label] : ''
 
   // A pasted full address replaces the suggestion, even without selecting it.
   if (prefix && value.startsWith(prefix)) {

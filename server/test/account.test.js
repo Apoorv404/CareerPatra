@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
 import { createApi } from '../src/api.js'
 import { emptyDraft } from '../../shared/draft.js'
 
@@ -14,7 +15,7 @@ async function fixture(t, makePdf) {
   })
   return async (path, body, cookie = '', expected = 200) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
-      method: path === 'session' ? 'GET' : path === 'resume' ? 'PUT' : 'POST',
+      method: ['session', 'stats'].includes(path) ? 'GET' : path === 'resume' ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
       body: JSON.stringify(body),
     })
@@ -32,14 +33,44 @@ async function fixture(t, makePdf) {
 
 const credentials = { email: 'isha@example.com', password: 'fictional-password-123' }
 
+test('accounts sharing an IP can export concurrently with independent limits', async t => {
+  let active = 0
+  let peak = 0
+  const call = await fixture(t, async ({ draft }) => {
+    peak = Math.max(peak, ++active)
+    await delay(50)
+    active--
+    return Buffer.from('%PDF-' + draft.contact.name)
+  })
+  async function prepare(name) {
+    const user = await call('signup', { ...credentials, email: name + '@example.com' })
+    const accountId = user.account.id
+    await call('resume', { accountId, version: 0, draft: emptyDraft(name), font: 'Inter' }, user.cookie)
+    return (status = 200) => call('resume/pdf', { accountId, version: 1 }, user.cookie, status)
+  }
+  const a = await prepare('asha')
+  const b = await prepare('dia')
+  const results = await Promise.all(Array.from({ length: 6 }, () => Promise.all([a(), b()])))
+  for (const pair of results) assert.deepEqual(pair, ['%PDF-asha', '%PDF-dia'])
+  assert.equal(peak, 2)
+  await a(429)
+  assert.equal((await call('stats')).resumesGenerated, 12)
+})
+
 test('registration, session refresh, logout and login restore the saved résumé and font', async t => {
   const call = await fixture(t)
   const first = await call('signup', credentials)
   assert.equal(first.resume, null)
   assert.equal(first.version, 0)
   const draft = emptyDraft('Isha')
+  draft.contact.title = 'Software Engineer'
+  draft.contact.links[2].label = 'Behance'
+  draft.contact.links[2].url = 'behance.net/isha'
   draft.contact.showSocialIcons = false
   const payload = { accountId: first.account.id, version: 0, draft, font: 'Lora' }
+  const duplicate = structuredClone(payload)
+  duplicate.draft.contact.links[2].url = 'www.linkedin.com/in/isha'
+  await call('resume', duplicate, first.cookie, 400)
   assert.equal((await call('resume', payload, first.cookie)).version, 1)
   assert.deepEqual((await call('session', undefined, first.cookie)).resume.draft, draft)
   await call('logout', undefined, first.cookie)
@@ -81,7 +112,29 @@ test('PDF export renders only the signed-in account’s matching saved version',
   await call('resume/pdf', request, user.cookie, 409)
   await call('resume/pdf', { accountId: 'another', version: 1 }, user.cookie, 403)
   assert.equal(renders.length, 0)
+  assert.equal((await call('stats')).resumesGenerated, 0)
   const pdf = await call('resume/pdf', { ...request, version: 1, draft: emptyDraft('Ignored') }, user.cookie)
   assert.equal(pdf, '%PDF-test')
   assert.deepEqual(renders, [saved])
+})
+
+test('public totals count registered accounts and successful repeat PDF renders only', async t => {
+  let fail = true
+  const call = await fixture(t, async () => {
+    if (fail) throw new Error('Renderer unavailable')
+    return Buffer.from('%PDF-test')
+  })
+  assert.deepEqual(await call('stats'), { registeredUsers: 0, resumesGenerated: 0, cookie: undefined })
+  const user = await call('signup', credentials)
+  await call('signup', credentials, '', 409)
+  const accountId = user.account.id
+  await call('resume', { accountId, version: 0, draft: emptyDraft('Isha'), font: 'Inter' }, user.cookie)
+  const payload = { accountId, version: 1 }
+  await call('resume/pdf', payload, user.cookie, 503)
+  assert.equal((await call('stats')).resumesGenerated, 0)
+  fail = false
+  await call('resume/pdf', payload, user.cookie)
+  await call('resume/pdf', payload, user.cookie)
+  await call('logout', undefined, user.cookie)
+  assert.deepEqual(await call('stats'), { registeredUsers: 1, resumesGenerated: 2, cookie: undefined })
 })

@@ -21,8 +21,24 @@ export function openDatabase(directory = process.env.CAREERPATRA_DATA_DIR || res
       user_id TEXT NOT NULL REFERENCES users(id),
       expires INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS statistics (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      pdf_exports INTEGER NOT NULL DEFAULT 0
+    );
+    INSERT OR IGNORE INTO statistics (id) VALUES (1);
   `)
   return db
+}
+
+export function readStats(db) {
+  return db.prepare(`
+    SELECT (SELECT COUNT(*) FROM users) AS registeredUsers, pdf_exports AS resumesGenerated
+    FROM statistics WHERE id = 1
+  `).get()
+}
+
+export function countExport(db) {
+  db.prepare('UPDATE statistics SET pdf_exports = pdf_exports + 1 WHERE id = 1').run()
 }
 
 const derive = promisify(scrypt)

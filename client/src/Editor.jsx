@@ -115,7 +115,7 @@ function Toggle({ icon: Icon, name, open, toggle }) {
 }
 
 const contactFields = {
-  name: 'Full name', location: 'Location', email: 'Email', phone: 'Phone',
+  name: 'Full name', title: 'Professional title', location: 'Location', email: 'Email', phone: 'Phone',
 }
 
 export default function Editor({ draft, change }) {
@@ -140,7 +140,8 @@ export default function Editor({ draft, change }) {
       </div>
       {expanded === 'contact' && <div className="fields content">
         {Object.entries(contactFields).map(([key, label]) =>
-          <Field key={key} label={label} value={contact[key]} placeholder={contactExample[key]}
+          <Field key={key} label={label} value={contact[key] ?? ''} placeholder={contactExample[key]}
+            className={key === 'location' ? 'wide' : undefined}
             change={value => editContact({ [key]: value })} />
         )}
         <ProfileEditor links={contact.links} showIcons={contact.showSocialIcons} editContact={editContact} />

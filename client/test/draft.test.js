@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { entry, section } from '../../shared/draft.js'
+import { duplicatePlatform, entry, profile, repeatedPlatforms, section } from '../../shared/draft.js'
 import { moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink, profilePrefixes, profileInput } from '../src/draft.js'
 import { initialDraft, sampleDraft, savedGuestDraft } from '../src/sample.js'
 
@@ -73,7 +73,7 @@ test('new drafts keep hints out of stored content and reveal only filled section
   const store = browser()
   const draft = initialDraft(store)
   const { links, ...contact } = draft.contact
-  assert.deepEqual(contact, { name: '', location: '', email: '', phone: '', showSocialIcons: true })
+  assert.deepEqual(contact, { name: '', title: '', location: '', email: '', phone: '', showSocialIcons: true })
   assert.ok(links.every(link => link.url === ''))
   assert.equal(draft.sections.length, 6)
   assert.deepEqual(visibleSections(draft), [])
@@ -147,6 +147,23 @@ test('pasting a complete social address replaces the prefilled prefix', () => {
   assert.equal(profileInput('LinkedIn', profilePrefixes.LinkedIn + 'linkedin.com/in/isha-demo').url,
     'https://linkedin.com/in/isha-demo')
   assert.equal(profileInput('Portfolio', 'https://https://isha.example.com').url, 'https://isha.example.com')
+})
+
+test('custom profiles keep their names and cannot repeat a platform by name or host', () => {
+  const store = browser()
+  const draft = sampleDraft()
+  const custom = profile('Behance', 'www.behance.net/isha')
+  const links = draft.contact.links
+  links.push(custom)
+  assert.equal(duplicatePlatform(links, custom), false)
+  assert.equal(duplicatePlatform(links, profile(' BeHance ')), true)
+  assert.equal(duplicatePlatform(links, profile('Art', 'behance.net/other')), true)
+  assert.equal(duplicatePlatform(links, profile('Network', 'https://in.linkedin.com/in/another')), true)
+  assert.equal(duplicatePlatform(links, profile('Linked In')), true)
+  assert.equal(duplicatePlatform(links, profile('Blog', 'notlinkedin.com')), false)
+  assert.equal(repeatedPlatforms(links).size, 0)
+  saveDraft(draft, store)
+  assert.deepEqual(loadDraft(store).contact.links.at(-1), custom)
 })
 
 test('saved profile labels and complete HTTPS destinations stay paired', () => {

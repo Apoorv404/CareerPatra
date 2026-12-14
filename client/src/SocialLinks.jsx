@@ -1,16 +1,22 @@
 import { useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, CodeXml, Github, Globe, Linkedin, Plus, SquareCode, X } from 'lucide-react'
-import { profile } from '../../shared/draft.js'
+import { duplicatePlatform, profile } from '../../shared/draft.js'
 import { platforms, profileInput, profilePrefixes, remove, replace, webLink } from './draft'
 import './social.css'
 import { profileExamples } from './examples'
 
 const icons = { GitHub: Github, LinkedIn: Linkedin, HackerRank: SquareCode, LeetCode: CodeXml, Portfolio: Globe }
 
-function ProfileRow({ link, change, onRemove, autoFocus, showIcons }) {
+function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons }) {
   const input = useRef(null)
   const [starter, setStarter] = useState('')
-  const Icon = icons[link.label] || Globe
+  const [rejected, setRejected] = useState(null)
+  const custom = !platforms.includes(link.label)
+  const Icon = custom ? Globe : icons[link.label]
+  const example = custom ? 'example.com/username' : profileExamples[link.label]
+  const name = link.label.trim() || 'custom link'
+  const conflict = duplicatePlatform(links, link)
+  const message = rejected?.message || (conflict && 'This platform is already in use. Change or remove one link.')
   const href = webLink(link.url)
   const invalid = Boolean(link.url.trim() && !href)
   const errorId = 'url-error-' + link.id
@@ -24,50 +30,81 @@ function ProfileRow({ link, change, onRemove, autoFocus, showIcons }) {
   }
 
   function selectPlatform(label) {
+    setRejected(null)
     change({ ...link, label })
-    input.current.focus()
-    if (!link.url) setStarter(profilePrefixes[label])
+    if (label) {
+      input.current.focus()
+      if (!link.url) setStarter(profilePrefixes[label])
+    }
+  }
+
+  function edit(field, value) {
+    const candidate = { ...link, [field]: value }
+    const reserved = field === 'label' && platforms.includes(value.trim())
+    const edited = field === 'label' ? { ...candidate, url: '' } : { ...candidate, label: '' }
+    if (reserved || duplicatePlatform(links, edited)) {
+      setRejected({ field, value, message: reserved
+        ? 'Choose this platform from the list.'
+        : 'This platform is already in use. Enter a different one.' })
+      return
+    }
+    setRejected(null)
+    change(candidate)
+  }
+
+  function finishEdit() {
+    setStarter('')
+    if (rejected?.field) setRejected({ message: rejected.message + ' The change was not saved.' })
   }
 
   function editUrl(value) {
     const next = profileInput(link.label, value)
     setStarter(next.starter)
-    if (next.url !== link.url) change({ ...link, url: next.url })
+    edit('url', next.url)
   }
 
   return <div>
     <div className="social-row">
-      <div className="social-input">
+      <div className={custom ? 'social-input custom-platform' : 'social-input'}>
         <div className="platform">
           {showIcons && <Icon aria-hidden="true" />}
-          <select aria-label="Platform" value={link.label}
+          <select aria-label="Platform" value={custom ? '' : link.label}
             onChange={event => selectPlatform(event.target.value)}>
-            {platforms.map(name => <option key={name}>{name}</option>)}
+            {platforms.map(label => <option key={label}
+              disabled={duplicatePlatform(links, { id: link.id, label, url: '' })}>{label}</option>)}
+            <option value="">Custom</option>
           </select>
           <ChevronDown aria-hidden="true" />
         </div>
-        <input ref={input} autoFocus={autoFocus} aria-label={link.label + ' URL'} inputMode="url" spellCheck={false}
-          placeholder={profileExamples[link.label]} value={link.url || starter} aria-invalid={invalid}
-          aria-describedby={invalid ? errorId : undefined}
+        {custom && <input className="custom-name" aria-label="Custom platform name" placeholder="Platform name (e.g. Behance)"
+          autoFocus={!link.label} value={rejected?.field === 'label' ? rejected.value : link.label}
+          aria-invalid={rejected?.field === 'label' || conflict} aria-describedby={message ? errorId : undefined}
+          onChange={event => edit('label', event.target.value)} onBlur={finishEdit} />}
+        <input ref={input} autoFocus={autoFocus && !custom} aria-label={name + ' URL'} inputMode="url" spellCheck={false}
+          placeholder={example} value={rejected?.field === 'url' ? rejected.value : link.url || starter}
+          aria-invalid={invalid || rejected?.field === 'url' || conflict}
+          aria-describedby={invalid || message ? errorId : undefined}
           onMouseDown={focusEmptyField}
-          onFocus={() => { if (!link.url) setStarter(profilePrefixes[link.label] || '') }}
-          onBlur={() => setStarter('')}
+          onFocus={() => { if (!link.url && !custom) setStarter(profilePrefixes[link.label]) }}
+          onBlur={finishEdit}
           onChange={event => editUrl(event.target.value)} />
         {href && <a href={href} target="_blank" rel="noreferrer" aria-label={'Open ' + link.label}
           title={href}><ArrowUpRight /></a>}
       </div>
-      <button className="tool" aria-label={'Remove ' + link.label} title="Remove link" onClick={onRemove}>
+      <button className="tool" aria-label={'Remove ' + name} title="Remove link" onClick={onRemove}>
         <X />
       </button>
     </div>
-    {invalid && <small id={errorId} className="danger">Enter a web address such as {profileExamples[link.label]}.</small>}
+    {(message || invalid) && <small role="alert" id={errorId} className="danger">
+      {message || 'Enter a web address such as ' + example + '.'}
+    </small>}
   </div>
 }
 
 export function ProfileEditor({ links, showIcons = true, editContact }) {
   const update = links => editContact({ links })
   const [addedId, setAddedId] = useState(null)
-  const next = platforms.find(name => !links.some(link => link.label === name))
+  const next = platforms.find(label => !duplicatePlatform(links, { label, url: '' })) ?? ''
 
   function addLink() {
     const added = profile(next)
@@ -86,20 +123,22 @@ export function ProfileEditor({ links, showIcons = true, editContact }) {
       <button className="link" disabled={links.length >= platforms.length}
         onClick={addLink}><Plus />Add link</button>
     </div>
-    {links.map(link => <ProfileRow key={link.id} link={link} showIcons={showIcons} autoFocus={link.id === addedId}
+    {links.map(link => <ProfileRow key={link.id} link={link} links={links} showIcons={showIcons} autoFocus={link.id === addedId}
       change={updated => update(replace(links, updated))}
       onRemove={() => update(remove(links, link.id))} />)}
   </div>
 }
 
 export function ProfileLinks({ links, showIcons = true }) {
+  const visible = []
   return <div className="profile-links">
     {links.map(link => {
       const href = webLink(link.url)
-      if (!href) return null
-      const Icon = icons[link.label] || Globe
+      if (!href || !link.label.trim() || duplicatePlatform(visible, link)) return null
+      visible.push(link)
+      const Icon = platforms.includes(link.label) ? icons[link.label] : Globe
       return <a key={link.id} href={href} title={href} target="_blank" rel="noreferrer">
-        {showIcons && <Icon aria-hidden="true" />}{link.label}
+        {showIcons && <Icon aria-hidden="true" />}{link.label.trim()}
       </a>
     })}
   </div>

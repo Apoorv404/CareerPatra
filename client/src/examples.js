@@ -1,6 +1,7 @@
 // Hints for empty form fields.
 export const contactExample = {
   name: 'Your full name',
+  title: 'Software Engineer',
   location: 'Pune, Maharashtra',
   email: 'you@example.com',
   phone: '+91 00000 00000',

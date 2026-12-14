@@ -77,6 +77,7 @@ export function savedGuestDraft(storage = window) {
   if (content(saved.sections) !== content(sampleDraft().sections)) return saved
 
   const draft = emptyDraft()
+  draft.contact.title = saved.contact.title ?? ''
   for (const key of Object.keys(legacyContact)) {
     if (saved.contact[key] !== legacyContact[key]) draft.contact[key] = saved.contact[key]
   }

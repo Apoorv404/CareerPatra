@@ -154,6 +154,18 @@
 .hero-actions .primary { box-shadow: 0 6px 16px #08796721 }
 .guest-action { border: 1px solid var(--field-border); border-radius: 9px }
 .intro small { color: var(--muted); font-size: 12px; line-height: 1.5 }
+.landing-stats { display: inline-flex; margin: 26px 0 0; max-width: 100%; vertical-align: top }
+.intro small { display: block }
+.landing-stats > div { display: flex; flex-direction: column-reverse; gap: 3px; min-width: 0 }
+.landing-stats > div + div {
+  margin-left: clamp(14px, 3vw, 32px); padding-left: clamp(14px, 3vw, 32px);
+  border-left: 1px solid var(--border);
+}
+.landing-stats dt { font-size: 13px; color: var(--muted) }
+.landing-stats dd {
+  margin: 0; font-size: 24px; font-weight: 700; color: var(--green);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
 .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; border-top: 1px solid var(--border); padding-top: 36px }
 .benefits > div { display: flex; gap: 16px }
 .benefits h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: -.025em }

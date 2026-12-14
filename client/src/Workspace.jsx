@@ -23,7 +23,8 @@ export default function Workspace({ user, appearance, updateAppearance, children
   const [offerImport, setOfferImport] = useState(Boolean(account && guest))
   const [status, setStatus] = useState(resume ? 'saved' : 'ready')
   const [error, setError] = useState(null)
-  const [downloading, setDownloading] = useState(false)
+  const [download, setDownload] = useState(null)
+  const downloading = Boolean(download)
   const [queue] = useState(() => account && autosave(account.id, version, (state, failure) => {
     setStatus(state)
     setError(failure)
@@ -61,21 +62,23 @@ export default function Workspace({ user, appearance, updateAppearance, children
   }
 
   async function downloadPdf() {
-    setDownloading(true)
+    const controller = new AbortController()
+    setDownload(controller)
     setError(null)
     try {
       const pdf = await request('resume/pdf', 'POST', {
         accountId: account.id, version: queue.savedVersion(),
-      })
+      }, controller.signal)
+      if (controller.signal.aborted) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(pdf)
       link.download = 'resume.pdf'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60000)
     } catch (err) {
-      setError(err)
+      if (!controller.signal.aborted) setError(err)
     } finally {
-      setDownloading(false)
+      setDownload(null)
     }
   }
 
@@ -120,6 +123,10 @@ export default function Workspace({ user, appearance, updateAppearance, children
       </>}
       <ReviewButton />
     </div>
+    {download && <div className="notice">
+      <span role="status">Preparing your PDF. It may take longer if other downloads are ahead of yours.</span>
+      <button onClick={() => download.abort()}>Cancel download</button>
+    </div>}
     {offerImport && <div className="notice">
       <span>There’s a guest résumé on this browser. Copy it to your empty account?</span>
       <button onClick={() => edit(guest, appearance.font)}>Copy guest résumé</button>

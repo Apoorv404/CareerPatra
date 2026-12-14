@@ -22,6 +22,18 @@ test('Classic and Inter use distinct families for the document', () => {
   assert.notEqual(fonts.Classic, fonts.Inter)
 })
 
+test('professional title saves locally and remains optional on older drafts', () => {
+  const store = browser()
+  const draft = emptyDraft()
+  draft.contact.title = 'Software Engineer'
+  saveDraft(draft, store)
+  assert.equal(loadDraft(store).contact.title, draft.contact.title)
+  delete draft.contact.title
+  assert.equal(validDraft(draft), true)
+  draft.contact.title = 42
+  assert.equal(validDraft(draft), false)
+})
+
 test('social icon settings round-trip without changing the link or breaking old drafts', () => {
   const store = browser()
   const draft = emptyDraft()
