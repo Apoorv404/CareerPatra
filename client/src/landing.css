@@ -51,7 +51,8 @@
   padding: 24px 0; font-size: 13px; color: var(--muted);
 }
 .footer-credit { color: var(--ink); font-weight: 600 }
-.footer-credit span span { display: inline-block; color: var(--muted); font-weight: 400 }
+.footer-copyright { display: flex; flex-wrap: wrap; gap: 4px 12px }
+.footer-copyright span:last-child { color: var(--muted); font-weight: 400 }
 .footer-policies { display: flex; gap: 16px }
 .footer-policies a { color: inherit; text-decoration: none }
 .footer-policies a:hover, .footer-policies a:focus-visible { color: var(--green); text-decoration: underline }
@@ -63,9 +64,6 @@
 .landing-footer .support svg { fill: currentColor }
 @media screen and (max-width: 1000px) {
   .landing-footer { flex-direction: column; gap: 16px }
-}
-@media screen and (max-width: 365px) {
-  .footer-credit span span { display: block; margin-top: 3px }
 }
 @media print { .landing-footer { display: none } }
 .upcoming:disabled {
@@ -183,7 +181,7 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
 .landing .login-button { padding: 10px 4px }
 .welcome { display: block; padding: 0 0 42px }
 .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: clamp(40px, 6vw, 100px) 0 }
-.intro { position: relative; z-index: 1 }
+.intro { min-width: 0; position: relative; z-index: 1 }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px; color: var(--green);
   text-transform: uppercase; font-size: 12px; letter-spacing: .13em; font-weight: 700;
@@ -196,17 +194,39 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
 .hero-actions .primary { box-shadow: 0 6px 16px #08796721 }
 .guest-action { border: 1px solid var(--field-border); border-radius: 9px }
 .intro small { color: var(--muted); font-size: 12px; line-height: 1.5 }
-.landing-stats { display: inline-flex; margin: 26px 0 0; max-width: 100%; vertical-align: top }
 .intro small { display: block }
-.landing-stats > div { display: flex; flex-direction: column-reverse; gap: 3px; min-width: 0 }
-.landing-stats > div + div {
-  margin-left: clamp(14px, 3vw, 32px); padding-left: clamp(14px, 3vw, 32px);
-  border-left: 1px solid var(--border);
+.stats-window {
+  display: flex; max-width: 465px; margin-top: 26px; overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
 }
-.landing-stats dt { font-size: 13px; color: var(--muted) }
-.landing-stats dd {
-  margin: 0; font-size: 24px; font-weight: 700; color: var(--green);
-  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+.stats-window dl {
+  display: flex; flex: none; min-width: 100%; margin: 0;
+  animation: scroll-stats 16s linear infinite;
+}
+.stats-window dl > div {
+  display: flex; flex: 1 0 auto; align-items: center; flex-direction: row-reverse;
+  justify-content: center; gap: 8px; padding-inline: 20px; position: relative;
+}
+.stats-window dl > div::after {
+  content: ''; position: absolute; left: 0; width: 4px; height: 4px;
+  border-radius: 50%; background: var(--green);
+}
+.stats-window dt { font-size: 13px; color: var(--muted); white-space: nowrap }
+.stats-window dd {
+  margin: 0; font-size: 21px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums;
+}
+@keyframes scroll-stats { to { transform: translateX(-100%) } }
+@media (hover: hover) {
+  .stats-window:hover dl { animation-play-state: paused }
+}
+@media screen and (max-width: 800px) {
+  .stats-window { margin-inline: auto }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .stats-window { mask-image: none }
+  .stats-window dl { animation: none; flex-wrap: wrap; width: 100%; row-gap: 8px }
+  .stats-window dl > div { padding: 0 }
+  .stats-window dl > div::after, .stats-window dl[aria-hidden=true] { display: none }
 }
 .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; border-top: 1px solid var(--border); padding-top: 36px }
 .benefits > div { display: flex; gap: 16px }

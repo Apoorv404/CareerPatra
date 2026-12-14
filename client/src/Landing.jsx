@@ -31,10 +31,12 @@ function LandingStats() {
   }, [])
 
   if (!stats) return null
-  return <dl className="landing-stats">
-    <div><dt>Registered users</dt><dd>{stats.registeredUsers.toLocaleString()}</dd></div>
-    <div><dt>Résumés generated</dt><dd>{stats.resumesGenerated.toLocaleString()}</dd></div>
-  </dl>
+  return <div className="stats-window">
+    {[0, 1].map(copy => <dl key={copy} aria-hidden={copy === 1}>
+      <div><dt>Registered users</dt><dd>{stats.registeredUsers.toLocaleString()}</dd></div>
+      <div><dt>Résumés generated</dt><dd>{stats.resumesGenerated.toLocaleString()}</dd></div>
+    </dl>)}
+  </div>
 }
 
 function SamplePage() {
@@ -100,7 +102,10 @@ export default function Landing({ children, start, account, leaving, onLogout, o
     <footer className="landing-footer">
       <div className="footer-credit">
         <img src="/careerpatra.svg" width="28" height="28" alt="" />
-        <span>© {new Date().getFullYear()} CareerPatra. <span>All rights reserved.</span></span>
+        <span className="footer-copyright">
+          <span>© {new Date().getFullYear()} CareerPatra.</span>
+          <span>All rights reserved.</span>
+        </span>
       </div>
       <div className="footer-policies">
         <a href="/privacy.html">Privacy Policy</a>
