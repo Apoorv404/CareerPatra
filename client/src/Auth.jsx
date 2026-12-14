@@ -43,6 +43,10 @@ export default function Auth({ mode, setMode, onLogin }) {
         </span>
       </label>
       {signup && <small>Use at least 12 characters.</small>}
+      {signup && <div className="signup-terms">
+        By creating an account, you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and
+        acknowledge the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
+      </div>}
       {error && <div className="danger" role="alert">{error}</div>}
       <button className="primary" disabled={busy}>
         {busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}<ArrowRight />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut, Trash2 } from 'lucide-react'
 
-export default function AccountMenu({ email, disabled, onLogout }) {
+export default function AccountMenu({ email, disabled, onLogout, onDelete }) {
   const [open, setOpen] = useState(false)
   const container = useRef(null)
   const trigger = useRef(null)
@@ -43,6 +43,13 @@ export default function AccountMenu({ email, disabled, onLogout }) {
         onLogout()
       }}>
         <LogOut aria-hidden="true" /> Log out
+      </button>
+      <button className="delete-option" disabled={disabled} onClick={() => {
+        setOpen(false)
+        trigger.current.focus()
+        onDelete()
+      }}>
+        <Trash2 aria-hidden="true" /> Delete account
       </button>
     </div>}
   </div>

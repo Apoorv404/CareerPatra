@@ -19,6 +19,11 @@ export function openDatabase(directory = process.env.CAREERPATRA_DATA_DIR || res
       user_id TEXT NOT NULL REFERENCES users(id),
       expires INTEGER NOT NULL
     );
+    -- Existing databases lack ON DELETE CASCADE. Keep cleanup in the same statement.
+    CREATE TRIGGER IF NOT EXISTS remove_user_sessions BEFORE DELETE ON users
+    BEGIN
+      DELETE FROM sessions WHERE user_id = OLD.id;
+    END;
     CREATE TABLE IF NOT EXISTS statistics (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       pdf_exports INTEGER NOT NULL DEFAULT 0
@@ -35,6 +40,11 @@ export function openDatabase(directory = process.env.CAREERPATRA_DATA_DIR || res
     insertUser: (id, email, hash) => db.prepare('INSERT OR IGNORE INTO users (id, email, password_hash) VALUES (?, ?, ?)')
       .run(id, email, hash).changes,
     findUser: email => db.prepare('SELECT id, password_hash FROM users WHERE email = ?').get(email),
+    deleteUser: (id, hash, now) => db.prepare(`
+      DELETE FROM users WHERE id = ? AND EXISTS (
+        SELECT 1 FROM sessions WHERE user_id = users.id AND token_hash = ? AND expires > ?
+      )
+    `).run(id, hash, now).changes,
     deleteSessions: (hash, now) => db.prepare('DELETE FROM sessions WHERE token_hash = ? OR expires <= ?').run(hash, now),
     insertSession: (hash, id, expires) => db.prepare('INSERT INTO sessions (token_hash, user_id, expires) VALUES (?, ?, ?)')
       .run(hash, id, expires),

@@ -5,7 +5,7 @@ import { createPdfQueue, renderPdf } from './pdf.js'
 import { repeatedPlatforms, validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 import {
-  register, authenticate, startSession, readSession, endSession, sessionSeconds,
+  register, authenticate, startSession, readSession, endSession, deleteAccount, sessionSeconds,
 } from './accounts.js'
 
 const cookie = 'careerpatra_session'
@@ -123,6 +123,21 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
       console.error('PDF export failed:', err.name)
       res.status(503).json({ error: 'PDF download unavailable. Use the print button to save as PDF.' })
     }
+  })
+
+  api.delete('/account', limit, async (req, res) => {
+    const { account } = await readSession(db, req.token)
+    if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
+    const { accountId, password } = req.body ?? {}
+    if (account.id !== accountId) return res.status(403).json({ error: 'Your signed-in account changed. Reload before continuing.' })
+    if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
+      return res.status(400).json({ error: 'Enter your current password.' })
+    }
+    if (!await deleteAccount(db, account, password, req.token)) {
+      return res.status(403).json({ error: 'Check your password and make sure you’re still signed in.' })
+    }
+    res.clearCookie(cookie, cookieOptions)
+    res.json({ account: null })
   })
 
   api.post('/logout', async (req, res) => {

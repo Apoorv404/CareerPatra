@@ -30,6 +30,13 @@ export function endSession(db, token) {
   return db.deleteSessions(hashToken(token), Date.now())
 }
 
+export async function deleteAccount(db, account, password, token) {
+  const id = await authenticate(db, account.email, password)
+  if (id !== account.id) return false
+  // Recheck the session at deletion time in case it ended during password verification.
+  return Boolean(await db.deleteUser(id, hashToken(token), Date.now()))
+}
+
 export async function startSession(db, userId, previous) {
   await endSession(db, previous)
   const token = randomBytes(32).toString('hex')

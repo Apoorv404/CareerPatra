@@ -11,6 +11,7 @@ const client = await pool.connect()
 try {
   await client.query('BEGIN')
   await client.query(readFileSync(new URL('../migrations/002_runtime.sql', import.meta.url), 'utf8'))
+  await client.query(readFileSync(new URL('../migrations/003_account_deletion.sql', import.meta.url), 'utf8'))
   const password = randomBytes(32).toString('hex')
   await client.query("SELECT set_config('careerpatra.credential', $1, true)", [password])
   await client.query(`DO $$ BEGIN

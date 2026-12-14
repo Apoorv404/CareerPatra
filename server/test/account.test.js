@@ -46,7 +46,7 @@ async function fixture(t, makePdf) {
   })
   return async (path, body, cookie = '', expected = 200) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
-      method: ['session', 'stats'].includes(path) ? 'GET' : path === 'resume' ? 'PUT' : 'POST',
+      method: { session: 'GET', stats: 'GET', resume: 'PUT', account: 'DELETE' }[path] ?? 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
       body: JSON.stringify(body),
     })
@@ -63,6 +63,39 @@ async function fixture(t, makePdf) {
 }
 
 const credentials = { email: 'isha@example.com', password: 'fictional-password-123' }
+
+test('account deletion requires the current owner and password and ends every session', async t => {
+  const call = await fixture(t, async () => Buffer.from('%PDF'))
+  const first = await call('signup', credentials)
+  const second = await call('login', credentials)
+  const other = await call('signup', { ...credentials, email: 'other@example.com' })
+  const accountId = first.account.id
+  const payload = { accountId, password: credentials.password }
+  const save = { accountId, version: 0, draft: emptyDraft('Isha'), font: 'Inter' }
+  await call('resume', save, first.cookie)
+  await call('resume/pdf', { accountId, version: 1 }, first.cookie)
+  await call('account', payload, '', 401)
+  await call('account', payload, other.cookie, 403)
+  await call('account', { accountId }, first.cookie, 400)
+  await call('account', { accountId, password: 'wrong-password' }, first.cookie, 403)
+  assert.equal((await call('session', undefined, second.cookie)).resume.draft.contact.name, 'Isha')
+  const deleted = await call('account', payload, first.cookie)
+  assert.equal(deleted.account, null)
+  assert.equal(deleted.cookie, 'careerpatra_session=')
+  for (const cookie of [first.cookie, second.cookie]) {
+    assert.equal((await call('session', undefined, cookie)).account, null)
+    await call('resume', save, cookie, 401)
+  }
+  await call('login', credentials, '', 401)
+  assert.deepEqual((await call('session', undefined, other.cookie)).account, other.account)
+  const stats = await call('stats')
+  assert.equal(stats.registeredUsers, 1)
+  assert.equal(stats.resumesGenerated, 1)
+  const fresh = await call('signup', credentials)
+  assert.notEqual(fresh.account.id, accountId)
+  assert.equal(fresh.resume, null)
+  await call('account', payload, fresh.cookie, 403)
+})
 
 test('accounts sharing an IP can export concurrently with independent limits', async t => {
   let active = 0

@@ -31,6 +31,11 @@ export function postgresStore(db) {
       INSERT INTO careerpatra.resumes (user_id) SELECT id FROM created
     `, id, email, hash),
     findUser: email => one('SELECT id, password_hash FROM careerpatra.users WHERE email = $1', email),
+    deleteUser: (id, hash, now) => run(`
+      DELETE FROM careerpatra.users WHERE id = $1 AND EXISTS (
+        SELECT 1 FROM careerpatra.sessions WHERE user_id = $1 AND token_hash = $2 AND expires > $3
+      )
+    `, id, hash, now),
     deleteSessions: (hash, now) => run('DELETE FROM careerpatra.sessions WHERE token_hash = $1 OR expires <= $2', hash, now),
     insertSession: (hash, id, expires) => run(
       'INSERT INTO careerpatra.sessions (token_hash, user_id, expires) VALUES ($1, $2, $3)', hash, id, expires),

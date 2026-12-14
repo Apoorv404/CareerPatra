@@ -6,6 +6,7 @@ import { loadAppearance, saveAppearance } from './appearance'
 import Workspace from './Workspace'
 import Landing from './Landing'
 import Auth from './Auth'
+import DeleteAccount from './DeleteAccount'
 import './landing.css'
 
 function App() {
@@ -16,6 +17,8 @@ function App() {
   const [logoutError, setLogoutError] = useState('')
   const [editing, setEditing] = useState(false)
   const [authMode, setAuthMode] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   const [loadError, setLoadError] = useState('')
   const dark = appearance.theme === 'dark'
 
@@ -30,6 +33,8 @@ function App() {
   }
 
   function show(next, editor) {
+    setConfirmDelete(false)
+    setDeleted(false)
     setLogoutError('')
     setUser(next)
     setEditing(editor)
@@ -84,17 +89,27 @@ function App() {
   </div>
 
   return <>
+    {deleted && <div className="notice" role="status">
+      Account and saved résumé deleted. You’re signed out on all devices.
+      <button onClick={() => setDeleted(false)}>Dismiss</button>
+    </div>}
     {logoutError && <div role="alert" className="notice">{logoutError}</div>}
     {!appearanceSaved && <div role="alert" className="notice">Appearance settings could not be saved.</div>}
     {editing ? <Workspace key={user.account?.id || 'guest'} user={user} appearance={appearance}
       updateAppearance={updateAppearance} openAuth={setAuthMode}
-      leaving={leaving} onLogout={logOut} onHome={() => show({ account: user.account }, false)}>
+      leaving={leaving} onLogout={logOut} onDelete={() => setConfirmDelete(true)}
+      onHome={() => show({ account: user.account }, false)}>
       {brand}{theme}
     </Workspace> : <Landing account={user.account} leaving={leaving} onLogout={logOut} openAuth={setAuthMode}
-      start={() => user.account ? restore() : show({ account: null }, true)}>
+      onDelete={() => setConfirmDelete(true)} start={() => user.account ? restore() : show({ account: null }, true)}>
       {brand}{theme}
     </Landing>}
     {authMode && <Auth mode={authMode} setMode={setAuthMode} onLogin={next => show(next, true)} />}
+    {confirmDelete && <DeleteAccount account={user.account} onCancel={() => setConfirmDelete(false)}
+      onDeleted={() => {
+        show({ account: null }, false)
+        setDeleted(true)
+      }} />}
   </>
 }
 

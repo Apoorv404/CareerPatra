@@ -14,6 +14,14 @@ CareerPatra helps students and early-career developers build a résumé around t
 
 Guest drafts stay in the current browser. Signed-in users get one résumé per account. Edits save automatically, and the latest saved version opens on login. Copying a guest draft into an empty account is optional.
 
+## Privacy and account deletion
+
+The footer and signup form link to [Privacy Policy](client/privacy.html) and [Terms of Service](client/terms.html). Both pages work without an API session. Review the contact details, hosting providers and retention statements before publishing.
+
+Signed-in users can open the account menu on the home page or in the builder and choose **Delete account**. Confirming with the current password removes the account, saved résumé and all sessions. It leaves guest drafts, local preferences, downloaded files and the aggregate PDF count intact.
+
+**Existing Supabase installations** need [003_account_deletion.sql](server/migrations/003_account_deletion.sql) before deploying this version. Run that file once as the schema owner in the Supabase SQL editor. It grants the application role permission to delete users. Existing foreign keys remove the associated sessions and résumé. New installations apply this grant during `npm run db:host -w server`. Local SQLite databases update automatically at startup.
+
 ## PDF downloads
 
 The Docker image renders one PDF at a time to limit memory use. Local development defaults to two. Set `CAREERPATRA_PDF_CONCURRENCY` to 1 or 2 to select the limit. Additional requests wait in arrival order for the saved version selected at download time. Keep the tab open while waiting. Cancel download stops the request. Each signed-in account can request six exports per minute.

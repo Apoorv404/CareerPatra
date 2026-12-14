@@ -6,7 +6,7 @@ const proxy = { '/api': 'http://127.0.0.1:' + (process.env.PORT || 3000) }
 
 export default defineConfig({
   plugins: [react()],
-  build: { rollupOptions: { input: ['index.html', 'pdf.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'pdf.html', 'privacy.html', 'terms.html'] } },
   server: {
     proxy,
     fs: {

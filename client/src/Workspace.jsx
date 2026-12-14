@@ -15,7 +15,7 @@ async function printResume() {
   window.print()
 }
 
-export default function Workspace({ user, appearance, updateAppearance, children, openAuth, leaving, onLogout, onHome }) {
+export default function Workspace({ user, appearance, updateAppearance, children, openAuth, leaving, onLogout, onHome, onDelete }) {
   const { account, resume, version } = user
   const [guest] = useState(() => resume ? null : savedGuestDraft())
   const [draft, setDraft] = useState(() => (account ? resume?.draft : guest) ?? emptyDraft())
@@ -115,7 +115,8 @@ export default function Workspace({ user, appearance, updateAppearance, children
           <button className="print-icon" aria-label="Print / Save as PDF" title="Print / Save as PDF"
             onClick={printResume}><Printer /></button>
         </div> : <button className="print" onClick={printResume}><Printer />Print / Save as PDF</button>}
-        {account && <AccountMenu email={account.email} disabled={blocked} onLogout={() => leave(onLogout)} />}
+        {account && <AccountMenu email={account.email} disabled={blocked} onLogout={() => leave(onLogout)}
+          onDelete={onDelete} />}
       </nav>
     </header>
     <div className="account-strip">

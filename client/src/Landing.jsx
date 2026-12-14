@@ -60,7 +60,7 @@ function SamplePage() {
   </div>
 }
 
-export default function Landing({ children, start, account, leaving, onLogout, openAuth }) {
+export default function Landing({ children, start, account, leaving, onLogout, onDelete, openAuth }) {
   const loggedIn = Boolean(account)
   return <div className="landing" inert={leaving}>
     <header>
@@ -70,7 +70,7 @@ export default function Landing({ children, start, account, leaving, onLogout, o
           <button className="login-button" onClick={() => openAuth('login')}>Log in</button>
           <button className="primary" onClick={() => openAuth('signup')}>Sign up</button>
         </>}
-        {account && <AccountMenu email={account.email} disabled={leaving} onLogout={onLogout} />}
+        {account && <AccountMenu email={account.email} disabled={leaving} onLogout={onLogout} onDelete={onDelete} />}
       </nav>
     </header>
     <main className="welcome">
@@ -100,7 +100,11 @@ export default function Landing({ children, start, account, leaving, onLogout, o
     <footer className="landing-footer">
       <div className="footer-credit">
         <img src="/careerpatra.svg" width="28" height="28" alt="" />
-        <span>© {new Date().getFullYear()} CareerPatra</span>
+        <span>© {new Date().getFullYear()} CareerPatra. <span>All rights reserved.</span></span>
+      </div>
+      <div className="footer-policies">
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
       </div>
       <div className="footer-support">
         <span>Made by <a className="footer-author" href="https://github.com/Apoorv404"
