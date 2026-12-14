@@ -1,19 +1,23 @@
+import { openDatabase } from './sqlite.js'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { createPdfQueue, renderPdf } from './pdf.js'
 import { repeatedPlatforms, validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 import {
-  openDatabase, register, authenticate, startSession, readSession, endSession, sessionSeconds,
-  readStats, countExport,
+  register, authenticate, startSession, readSession, endSession, sessionSeconds,
 } from './accounts.js'
 
 const cookie = 'careerpatra_session'
 
-export function createApi(directory, makePdf = renderPdf) {
+export function createApi(directory, makePdf = renderPdf, db = openDatabase(directory)) {
   const api = express()
   api.disable('x-powered-by')
-  const db = openDatabase(directory)
+  if (process.env.CAREERPATRA_PROXY_HOPS) {
+    const hops = Number(process.env.CAREERPATRA_PROXY_HOPS)
+    if (!Number.isSafeInteger(hops) || hops < 1) throw new Error('Invalid proxy hop count')
+    api.set('trust proxy', hops)
+  }
   api.locals.db = db
   const cookieOptions = {
     httpOnly: true, sameSite: 'lax', path: '/api', secure: process.env.NODE_ENV === 'production',
@@ -30,8 +34,8 @@ export function createApi(directory, makePdf = renderPdf) {
   })
   api.use(express.json({ limit: '512kb' }))
 
-  api.get('/session', (req, res) => res.json(readSession(db, req.token)))
-  api.get('/stats', (req, res) => res.json(readStats(db)))
+  api.get('/session', async (req, res) => res.json(await readSession(db, req.token)))
+  api.get('/stats', async (req, res) => res.json(await db.stats()))
 
   const limit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30,
@@ -52,13 +56,13 @@ export function createApi(directory, makePdf = renderPdf) {
       if (signup) return res.status(409).json({ error: 'This email is registered. Log in instead.' })
       return res.status(401).json({ error: 'Email or password is incorrect.' })
     }
-    const token = startSession(db, id, req.token)
+    const token = await startSession(db, id, req.token)
     res.cookie(cookie, token, { ...cookieOptions, maxAge: sessionSeconds * 1000 })
-    res.json(readSession(db, token))
+    res.json(await readSession(db, token))
   })
 
-  api.put('/resume', (req, res) => {
-    const { account, resume } = readSession(db, req.token)
+  api.put('/resume', async (req, res) => {
+    const { account, resume } = await readSession(db, req.token)
     if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
     const { accountId, version, draft, font } = req.body ?? {}
     // The cookie identifies the owner. The ID check detects an account switch in another tab.
@@ -74,20 +78,21 @@ export function createApi(directory, makePdf = renderPdf) {
         return res.status(400).json({ error: 'Use each social platform only once.' })
       }
     }
-    const result = db.prepare('UPDATE users SET resume = ?, version = version + 1 WHERE id = ? AND version = ?')
-      .run(JSON.stringify({ draft, font }), account.id, version)
-    if (!result.changes) return res.status(409).json({ error: 'A newer résumé exists. Reload to open it.' })
+    const saved = await db.save(JSON.stringify({ draft, font }), account.id, version)
+    if (!saved) return res.status(409).json({ error: 'A newer résumé exists. Reload to open it.' })
     res.json({ version: version + 1 })
   })
 
-  const enqueuePdf = createPdfQueue(makePdf)
+  const pdfConcurrency = Number(process.env.CAREERPATRA_PDF_CONCURRENCY ?? 2)
+  if (![1, 2].includes(pdfConcurrency)) throw new Error('CAREERPATRA_PDF_CONCURRENCY must be 1 or 2')
+  const enqueuePdf = createPdfQueue(makePdf, pdfConcurrency)
   const exportLimit = rateLimit({
     windowMs: 60000, limit: 6,
     keyGenerator: (req, res) => res.locals.accountId,
     message: { error: 'Please wait a minute before downloading another PDF.' },
   })
-  api.post('/resume/pdf', (req, res, next) => {
-    const { account, resume, version } = readSession(db, req.token)
+  api.post('/resume/pdf', async (req, res, next) => {
+    const { account, resume, version } = await readSession(db, req.token)
     if (!account) return res.status(401).json({ error: 'Session expired. Log in again.' })
     if (account.id !== req.body?.accountId) {
       return res.status(403).json({ error: 'Your signed-in account changed.' })
@@ -107,7 +112,7 @@ export function createApi(directory, makePdf = renderPdf) {
       const pdf = await enqueuePdf(res.locals.resume, controller.signal)
       if (res.destroyed) return
       try {
-        countExport(db)
+        await db.countExport()
       } catch (err) {
         // A statistics failure should never block a completed PDF.
         console.error('Could not count PDF export:', err.name)
@@ -120,8 +125,8 @@ export function createApi(directory, makePdf = renderPdf) {
     }
   })
 
-  api.post('/logout', (req, res) => {
-    endSession(db, req.token)
+  api.post('/logout', async (req, res) => {
+    await endSession(db, req.token)
     res.clearCookie(cookie, cookieOptions)
     res.json({ account: null })
   })

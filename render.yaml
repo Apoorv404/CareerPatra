@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: careerpatra
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: CAREERPATRA_DB
+        value: postgres
+      - key: CAREERPATRA_PROXY_HOPS
+        value: "1"
+      - key: PGHOST
+        sync: false
+      - key: PGPORT
+        value: "5432"
+      - key: PGDATABASE
+        value: postgres
+      - key: PGUSER
+        sync: false
+      - key: PGPASSWORD
+        sync: false

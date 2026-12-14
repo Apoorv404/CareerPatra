@@ -16,7 +16,7 @@ Guest drafts stay in the current browser. Signed-in users get one résumé per a
 
 ## PDF downloads
 
-Each server process renders two PDFs at a time. Additional requests wait in arrival order for the saved version selected at download time. Keep the tab open while waiting. Cancel download stops the request. Each signed-in account can request six exports per minute.
+The Docker image renders one PDF at a time to limit memory use. Local development defaults to two. Set `CAREERPATRA_PDF_CONCURRENCY` to 1 or 2 to select the limit. Additional requests wait in arrival order for the saved version selected at download time. Keep the tab open while waiting. Cancel download stops the request. Each signed-in account can request six exports per minute.
 
 The queue lives in memory. A server restart or connection timeout interrupts pending downloads. If you use a reverse proxy, allow enough time for the wait and the render. Browser printing bypasses the queue.
 
@@ -26,7 +26,27 @@ The landing page refreshes totals every minute while visible. Registered users i
 
 ## Built with
 
-React, JavaScript and Vite power the editor. Express and SQLite handle accounts and saved résumés.
+React, JavaScript and Vite power the editor. Express uses Supabase PostgreSQL for deployed accounts and SQLite for local testing.
+
+## Testing Supabase PostgreSQL
+
+Local development defaults to SQLite. With `NODE_ENV=production`, startup requires PostgreSQL and rejects SQLite. No setup command imports local accounts or enables Supabase Auth.
+
+1. Use an empty Supabase test project. Copy `server/.env.example` to `server/.env` if you don't have one. Fill in the session pooler connection fields. Keep credentials on the server.
+2. Download the [Supabase root certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) from Database Settings and save it as `server/.data/prod-ca-2021.crt`, or set `PGSSLROOTCERT` to its absolute path. The driver verifies the certificate and hostname.
+3. Run `npm run db:setup -w server` once on a new project. It creates the private `careerpatra` schema and refuses to replace an existing one.
+4. Run `npm run test:postgres -w server` to exercise the Express API with fictional records. Each test rolls back its transaction. PDF rendering is simulated. The regular `npm test` suite requires no cloud credentials.
+
+## Hosting the app
+
+The Dockerfile builds the React app, installs Chromium and starts Express as a non-root user. The container uses PostgreSQL, serves the API and editor on the same port, and expects HTTPS at the hosting proxy. No SQLite accounts are imported. Normal local commands still use SQLite.
+
+1. On a new Supabase project, complete the setup above. Run `npm run db:host -w server` once to create the dedicated application role and write its login to the ignored `server/.env.hosted`. Keep both environment files private. The server checks account ownership and the role can access data across accounts, so never give the login to browser code.
+2. From the repository root, verify the role on the empty project with `node --env-file=server/.env.hosted server/test/account.test.js --postgres`.
+3. For Render, create a Blueprint from the branch containing `render.yaml`. Set `PGHOST`, `PGUSER` and `PGPASSWORD` from `server/.env.hosted` in the hosting dashboard. The Blueprint uses Singapore, the free plan and manual app deploys. Free instances sleep when idle. The container verifies the Supabase certificate and expects the session pooler on port 5432.
+4. Check `/healthz`, then verify signup, autosave, reload and PDF download through the HTTPS URL. The proxy hop count assumes one trusted reverse proxy. Verify client IP handling for your host before wider use. If the host restricts Chromium sandboxing or memory, use browser printing while arranging a compatible PDF worker.
+
+For another Docker host, provide the five PostgreSQL variables from `server/.env.hosted` at runtime, configure `PORT` and set `CAREERPATRA_PROXY_HOPS` for the trusted proxy chain. The image listens on port 3000 by default.
 
 ## Phase 2 · Planned AI review
 

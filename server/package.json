@@ -5,11 +5,15 @@
   "scripts": {
     "dev": "node --watch src/start.js",
     "start": "node src/start.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:setup": "node --env-file=.env src/setup-postgres.js",
+    "db:host": "node --env-file=.env src/setup-host.js",
+    "test:postgres": "node --env-file=.env test/account.test.js --postgres"
   },
   "dependencies": {
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
+    "pg": "^8.23.1",
     "playwright-core": "^1.66.0"
   }
 }

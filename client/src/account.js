@@ -1,7 +1,8 @@
 import { validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 
-export async function request(path, method = 'GET', body, signal = AbortSignal.timeout(15000)) {
+// A sleeping backend may take a minute to answer the first session check.
+export async function request(path, method = 'GET', body, signal = AbortSignal.timeout(path === 'session' ? 90000 : 15000)) {
   let response
   let data
   try {

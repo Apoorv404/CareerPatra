@@ -1,17 +1,48 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { setTimeout as delay } from 'node:timers/promises'
+import { postgresPool, postgresStore } from '../src/postgres.js'
 import { createApi } from '../src/api.js'
 import { emptyDraft } from '../../shared/draft.js'
 
+async function testStore() {
+  const pool = postgresPool()
+  const client = await pool.connect()
+  // All requests in a test share a single rollback-only transaction.
+  let pending = Promise.resolve()
+  const store = postgresStore({
+    query(sql, args) {
+      pending = pending.then(() => client.query(sql, args))
+      return pending
+    },
+  })
+  store.close = async () => {
+    try {
+      await client.query('ROLLBACK')
+    } finally {
+      client.release(true)
+      await pool.end()
+    }
+  }
+  try {
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ')
+    assert.deepEqual(await store.stats(), { registeredUsers: 0, resumesGenerated: 0 },
+      'Use an empty Supabase test project')
+    return store
+  } catch (error) {
+    await store.close()
+    throw error
+  }
+}
+
 async function fixture(t, makePdf) {
-  const api = createApi(':memory:', makePdf)
+  const db = process.argv.includes('--postgres') ? await testStore() : undefined
+  const api = createApi(':memory:', makePdf, db)
   const server = api.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  t.after(() => {
+  t.after(async () => {
     server.close()
-    api.locals.db.close()
+    await api.locals.db.close()
   })
   return async (path, body, cookie = '', expected = 200) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
@@ -36,9 +67,13 @@ const credentials = { email: 'isha@example.com', password: 'fictional-password-1
 test('accounts sharing an IP can export concurrently with independent limits', async t => {
   let active = 0
   let peak = 0
+  const bothStarted = Promise.withResolvers()
+  const timer = setTimeout(bothStarted.resolve, 10000)
+  t.after(() => clearTimeout(timer))
   const call = await fixture(t, async ({ draft }) => {
     peak = Math.max(peak, ++active)
-    await delay(50)
+    if (active === 2) bothStarted.resolve()
+    await bothStarted.promise
     active--
     return Buffer.from('%PDF-' + draft.contact.name)
   })

@@ -2,6 +2,21 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createPdfQueue } from '../src/pdf.js'
 
+test('single-slot deployments queue the next PDF until the browser is released', async () => {
+  const first = Promise.withResolvers()
+  const started = []
+  const enqueue = createPdfQueue(id => {
+    started.push(id)
+    return id === 1 ? first.promise : 'second'
+  }, 1)
+  const a = enqueue(1, new AbortController().signal)
+  const b = enqueue(2, new AbortController().signal)
+  assert.deepEqual(started, [1])
+  first.resolve('first')
+  assert.deepEqual(await Promise.all([a, b]), ['first', 'second'])
+  assert.deepEqual(started, [1, 2])
+})
+
 test('PDFs start in order, skip cancellations and release slots after errors', async () => {
   const started = []
   const jobs = Array.from({ length: 6 }, () => Promise.withResolvers())
