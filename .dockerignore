@@ -6,6 +6,7 @@ client/*
 !client/package.json
 !client/*.html
 !client/vite.config.js
+!client/seo.js
 !client/public/
 !client/public/**
 !client/src/

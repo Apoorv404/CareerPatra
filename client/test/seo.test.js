@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { siteMetadata } from '../seo.js'
+
+const origin = 'https://careerpatra.example'
+const site = siteMetadata(origin + '/')
+const read = path => readFileSync(new URL('../' + path, import.meta.url))
+
+test('public pages have unique descriptions and share the branded preview', () => {
+  const descriptions = new Set()
+  for (const path of ['/', '/privacy.html', '/terms.html']) {
+    const html = read(path === '/' ? 'index.html' : path.slice(1)).toString()
+    const tags = site.transformIndexHtml(html, { path })
+    const meta = key => tags.find(({ attrs }) => (attrs.name || attrs.property) === key).attrs.content
+    descriptions.add(meta('description'))
+    assert.equal(tags.find(t => t.attrs.rel === 'canonical').attrs.href, origin + path)
+    assert.equal(meta('og:url'), origin + path)
+    assert.equal(meta('og:image'), origin + '/og-image.png')
+    assert.equal(meta('twitter:image'), meta('og:image'))
+    const png = read('public/og-image.png')
+    assert.equal(png.readUInt32BE(16), Number(meta('og:image:width')))
+    assert.equal(png.readUInt32BE(20), Number(meta('og:image:height')))
+    if (path === '/') {
+      const schema = JSON.parse(tags.find(t => t.attrs.type === 'application/ld+json').children)
+      assert.equal(schema['@graph'][1].url, origin + '/')
+    }
+  }
+  assert.equal(descriptions.size, 3)
+})
+
+test('the sitemap includes only public pages and the PDF renderer stays unindexed', () => {
+  const files = {}
+  site.generateBundle.call({ emitFile({ fileName, source }) { files[fileName] = source } })
+  assert.ok(files['robots.txt'].includes('Sitemap: ' + origin + '/sitemap.xml'))
+  const links = [...files['sitemap.xml'].matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
+  assert.deepEqual(links, ['/', '/privacy.html', '/terms.html'].map(path => origin + path))
+  const pdf = read('pdf.html').toString()
+  assert.match(pdf, /name="robots" content="noindex/)
+  assert.equal(site.transformIndexHtml(pdf, { path: '/pdf.html' }), undefined)
+})

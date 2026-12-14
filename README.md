@@ -56,6 +56,12 @@ The Dockerfile builds the React app, installs Chromium and starts Express as a n
 
 For another Docker host, provide the five PostgreSQL variables from `server/.env.hosted` at runtime, configure `PORT` and set `CAREERPATRA_PROXY_HOPS` for the trusted proxy chain. The image listens on port 3000 by default.
 
+## Search and link previews
+
+The client build uses Render’s `RENDER_EXTERNAL_URL` for canonical links, Open Graph and X cards, structured data, `/robots.txt` and `/sitemap.xml`. To switch to a custom domain or host elsewhere, set `VITE_SITE_URL` to the public origin including HTTPS and rebuild. Docker accepts both settings as build arguments. Without either setting, URLs point to the local server.
+
+The social preview is a 1200 × 630 PNG at `client/public/og-image.png`. It uses the fictional landing page sample. After deploying, check the public sitemap and image URLs before submitting the sitemap to Google Search Console.
+
 ## Optional support link
 
 Both **Support me** links open [Apoorv’s Buy Me a Chai page](https://buymeachai.in/apoorv) by default. Editing and exporting remain free.

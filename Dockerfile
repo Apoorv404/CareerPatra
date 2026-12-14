@@ -8,6 +8,8 @@ RUN npm ci --no-audit --no-fund
 COPY client/ client/
 COPY shared/ shared/
 ARG VITE_SUPPORT_URL
+ARG RENDER_EXTERNAL_URL
+ARG VITE_SITE_URL
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runtime
