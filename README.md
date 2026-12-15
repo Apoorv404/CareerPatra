@@ -1,6 +1,8 @@
-# CareerPatra
+# InkMyCV
 
-CareerPatra helps students and early-career developers build a résumé around their strongest work. A live A4 preview updates as they edit.
+InkMyCV helps students and early-career developers build a résumé around their strongest work. A live A4 preview updates as they edit.
+
+The rebrand keeps the existing PostgreSQL schema, role, session cookie and browser storage keys. Existing installations can still use the previous `CAREERPATRA_*` settings. The new `INKMYCV_*` settings take precedence. Keep the same public origin for guest draft access. Browser storage and cookies do not transfer between hostnames.
 
 ## Features
 
@@ -24,7 +26,7 @@ Signed-in users can open the account menu on the home page or in the builder and
 
 ## PDF downloads
 
-The Docker image renders one PDF at a time to limit memory use. Local development defaults to two. Set `CAREERPATRA_PDF_CONCURRENCY` to 1 or 2 to select the limit. Additional requests wait in arrival order for the saved version selected at download time. Keep the tab open while waiting. Cancel download stops the request. Each signed-in account can request six exports per minute.
+The Docker image renders one PDF at a time to limit memory use. Local development defaults to two. Set `INKMYCV_PDF_CONCURRENCY` to 1 or 2 to select the limit. Additional requests wait in arrival order for the saved version selected at download time. Keep the tab open while waiting. Cancel download stops the request. Each signed-in account can request six exports per minute.
 
 The queue lives in memory. A server restart or connection timeout interrupts pending downloads. If you use a reverse proxy, allow enough time for the wait and the render. Browser printing bypasses the queue.
 
@@ -54,7 +56,7 @@ The Dockerfile builds the React app, installs Chromium and starts Express as a n
 3. For Render, create a Blueprint from the branch containing `render.yaml`. Set `PGHOST`, `PGUSER` and `PGPASSWORD` from `server/.env.hosted` in the hosting dashboard. The Blueprint uses Singapore, the free plan and manual app deploys. Free instances sleep when idle. The container verifies the Supabase certificate and expects the session pooler on port 5432.
 4. Check `/healthz`, then verify signup, autosave, reload and PDF download through the HTTPS URL. The proxy hop count assumes one trusted reverse proxy. Verify client IP handling for your host before wider use. If the host restricts Chromium sandboxing or memory, use browser printing while arranging a compatible PDF worker.
 
-For another Docker host, provide the five PostgreSQL variables from `server/.env.hosted` at runtime, configure `PORT` and set `CAREERPATRA_PROXY_HOPS` for the trusted proxy chain. The image listens on port 3000 by default.
+For another Docker host, provide the five PostgreSQL variables from `server/.env.hosted` at runtime, configure `PORT` and set `INKMYCV_PROXY_HOPS` for the trusted proxy chain. The image listens on port 3000 by default.
 
 ## Search and link previews
 

@@ -1,10 +1,10 @@
 const descriptions = {
-  '/': 'Build a free resume with CareerPatra. Customize sections, preview your layout and save a PDF without a watermark. No sign-up required.',
-  '/privacy.html': 'Learn how CareerPatra stores guest drafts and account data, handles PDF exports and lets you delete your account.',
-  '/terms.html': 'Read the terms for using CareerPatra, including account access, ownership of your resume, free exports and optional contributions.',
+  '/': 'Build a free resume with InkMyCV. Customize sections, preview your layout and save a PDF without a watermark. No sign-up required.',
+  '/privacy.html': 'Learn how InkMyCV stores guest drafts and account data, handles PDF exports and lets you delete your account.',
+  '/terms.html': 'Read the terms for using InkMyCV, including account access, ownership of your resume, free exports and optional contributions.',
 }
 
-const imageAlt = 'CareerPatra free résumé builder with a sample résumé and watermark-free PDF export'
+const imageAlt = 'InkMyCV free résumé builder with a sample résumé and watermark-free PDF export'
 
 export function siteMetadata(siteUrl) {
   const url = new URL(siteUrl)
@@ -25,7 +25,7 @@ export function siteMetadata(siteUrl) {
   }
 
   return {
-    name: 'careerpatra-site-metadata',
+    name: 'inkmycv-site-metadata',
     generateBundle() {
       for (const [fileName, source] of Object.entries(files)) {
         this.emitFile({ type: 'asset', fileName, source })
@@ -52,7 +52,7 @@ export function siteMetadata(siteUrl) {
       ]
       const social = {
         'og:type': 'website',
-        'og:site_name': 'CareerPatra',
+        'og:site_name': 'InkMyCV',
         'og:title': title,
         'og:description': description,
         'og:url': canonical,
@@ -77,9 +77,9 @@ export function siteMetadata(siteUrl) {
           children: JSON.stringify({
             '@context': 'https://schema.org',
             '@graph': [
-              { '@type': 'WebSite', name: 'CareerPatra', url: canonical },
+              { '@type': 'WebSite', name: 'InkMyCV', url: canonical },
               {
-                '@type': 'WebApplication', name: 'CareerPatra', url: canonical, description, image,
+                '@type': 'WebApplication', name: 'InkMyCV', url: canonical, description, image,
                 applicationCategory: 'BusinessApplication', operatingSystem: 'Any',
                 offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
               },

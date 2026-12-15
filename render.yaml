@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: careerpatra
+    name: inkmycv
     runtime: docker
     plan: free
     region: singapore
@@ -8,9 +8,9 @@ services:
     healthCheckPath: /healthz
     autoDeployTrigger: "off"
     envVars:
-      - key: CAREERPATRA_DB
+      - key: INKMYCV_DB
         value: postgres
-      - key: CAREERPATRA_PROXY_HOPS
+      - key: INKMYCV_PROXY_HOPS
         value: "1"
       - key: PGHOST
         sync: false

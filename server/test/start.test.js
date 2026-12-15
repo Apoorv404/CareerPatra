@@ -8,13 +8,13 @@ const start = fileURLToPath(new URL('../src/start.js', import.meta.url))
 for (const [backend, message] of [
   ['', /Missing PGHOST/],
   ['sqlite', /SQLite is for local testing only/],
-  ['invalid', /Unknown CAREERPATRA_DB/],
+  ['invalid', /Unknown INKMYCV_DB/],
 ]) {
   test('production fails closed with ' + (backend || 'missing PostgreSQL settings'), () => {
     const result = spawnSync(process.execPath, [start], {
       env: {
-        ...process.env, NODE_ENV: 'production', PGHOST: '', CAREERPATRA_DB: backend,
-        CAREERPATRA_DATA_DIR: ':memory:', PORT: '0',
+        ...process.env, NODE_ENV: 'production', PGHOST: '', INKMYCV_DB: backend,
+        INKMYCV_DATA_DIR: ':memory:', PORT: '0',
       },
       timeout: 5000, encoding: 'utf8',
     })

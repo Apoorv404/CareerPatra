@@ -70,8 +70,8 @@ function App() {
   useEffect(() => { restore() }, [])
 
   const brand = <div className="brand">
-    <img src="/careerpatra.svg" width="40" height="40" alt="" />
-    <span>Career<span className="brand-accent">Patra</span></span>
+    <img src="/inkmycv.svg" width="40" height="40" alt="" />
+    <span>InkMy<span className="brand-accent">CV</span></span>
   </div>
   const theme = <button className="theme-toggle" aria-label="Dark mode" aria-pressed={dark}
     title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -85,7 +85,7 @@ function App() {
       <p role="alert">{loadError}</p>
       <button className="primary" onClick={restore}>Retry</button>
       <button className="link" onClick={() => show({ account: null }, true)}>Continue as guest</button>
-    </> : <p>Opening CareerPatra…</p>}
+    </> : <p>Opening InkMyCV…</p>}
   </div>
 
   return <>

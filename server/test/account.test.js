@@ -47,7 +47,7 @@ async function fixture(t, makePdf) {
   return async (path, body, cookie = '', expected = 200, filename) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
       method: { session: 'GET', stats: 'GET', resume: 'PUT', account: 'DELETE' }[path] ?? 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1', Cookie: cookie },
+      headers: { 'Content-Type': 'application/json', 'X-InkMyCV': '1', Cookie: cookie },
       body: JSON.stringify(body),
     })
     if (response.headers.get('content-type') === 'application/pdf') {

@@ -2,7 +2,8 @@ import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-export function openDatabase(directory = process.env.CAREERPATRA_DATA_DIR || resolve(import.meta.dirname, '../.data')) {
+export function openDatabase(directory = process.env.INKMYCV_DATA_DIR ?? process.env.CAREERPATRA_DATA_DIR) {
+  directory ||= resolve(import.meta.dirname, '../.data')
   if (directory !== ':memory:') mkdirSync(directory, { recursive: true, mode: 0o700 })
   const db = new DatabaseSync(directory === ':memory:' ? directory : join(directory, 'accounts.sqlite'))
   db.exec(`

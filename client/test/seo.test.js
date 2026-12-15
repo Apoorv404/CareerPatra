@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { siteMetadata } from '../seo.js'
 
-const origin = 'https://careerpatra.example'
+const origin = 'https://inkmycv.example'
 const site = siteMetadata(origin + '/')
 const read = path => readFileSync(new URL('../' + path, import.meta.url))
 
@@ -13,6 +13,9 @@ test('public pages have unique descriptions and share the branded preview', () =
     const html = read(path === '/' ? 'index.html' : path.slice(1)).toString()
     const tags = site.transformIndexHtml(html, { path })
     const meta = key => tags.find(({ attrs }) => (attrs.name || attrs.property) === key).attrs.content
+    assert.equal(meta('og:site_name'), 'InkMyCV')
+    assert.match(meta('og:title'), /InkMyCV/)
+    assert.match(html, /href="\/inkmycv\.svg"/)
     descriptions.add(meta('description'))
     assert.equal(tags.find(t => t.attrs.rel === 'canonical').attrs.href, origin + path)
     assert.equal(meta('og:url'), origin + path)

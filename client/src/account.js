@@ -8,7 +8,7 @@ export async function request(path, method = 'GET', body, signal = AbortSignal.t
   try {
     response = await fetch('/api/' + path, {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-CareerPatra': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-InkMyCV': '1' },
       body: JSON.stringify(body),
       signal,
     })

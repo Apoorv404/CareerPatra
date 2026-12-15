@@ -14,8 +14,9 @@ const cookie = 'careerpatra_session'
 export function createApi(directory, makePdf = renderPdf, db = openDatabase(directory)) {
   const api = express()
   api.disable('x-powered-by')
-  if (process.env.CAREERPATRA_PROXY_HOPS) {
-    const hops = Number(process.env.CAREERPATRA_PROXY_HOPS)
+  const proxyHops = process.env.INKMYCV_PROXY_HOPS ?? process.env.CAREERPATRA_PROXY_HOPS
+  if (proxyHops) {
+    const hops = Number(proxyHops)
     if (!Number.isSafeInteger(hops) || hops < 1) throw new Error('Invalid proxy hop count')
     api.set('trust proxy', hops)
   }
@@ -27,8 +28,8 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
     // Only the same-origin client sends our custom header. Do not enable CORS here.
-    if (req.get('X-CareerPatra') !== '1' || req.get('Sec-Fetch-Site') === 'cross-site') {
-      return res.status(403).json({ error: 'Open CareerPatra directly to continue.' })
+    if ((req.get('X-InkMyCV') ?? req.get('X-CareerPatra')) !== '1' || req.get('Sec-Fetch-Site') === 'cross-site') {
+      return res.status(403).json({ error: 'Open InkMyCV directly to continue.' })
     }
     req.token = req.headers.cookie?.split(/;\s*/).find(part => part.startsWith(cookie + '='))?.slice(cookie.length + 1) || ''
     next()
@@ -84,8 +85,8 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
     res.json({ version: version + 1 })
   })
 
-  const pdfConcurrency = Number(process.env.CAREERPATRA_PDF_CONCURRENCY ?? 2)
-  if (![1, 2].includes(pdfConcurrency)) throw new Error('CAREERPATRA_PDF_CONCURRENCY must be 1 or 2')
+  const pdfConcurrency = Number(process.env.INKMYCV_PDF_CONCURRENCY ?? process.env.CAREERPATRA_PDF_CONCURRENCY ?? 2)
+  if (![1, 2].includes(pdfConcurrency)) throw new Error('INKMYCV_PDF_CONCURRENCY must be 1 or 2')
   const enqueuePdf = createPdfQueue(makePdf, pdfConcurrency)
   const exportLimit = rateLimit({
     windowMs: 60000, limit: 6,

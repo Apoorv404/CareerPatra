@@ -1,5 +1,5 @@
 {
-  "name": "careerpatra",
+  "name": "inkmycv",
   "private": true,
   "type": "module",
   "workspaces": ["client", "server"],

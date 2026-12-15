@@ -25,9 +25,9 @@ ADD --checksum=sha256:700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114
 COPY --from=build /app/client/dist/ client/dist/
 COPY server/src/ server/src/
 COPY shared/ shared/
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 CAREERPATRA_DB=postgres \
-    CAREERPATRA_PDF_CONCURRENCY=1 \
-    CAREERPATRA_CHROME_PATH=/usr/bin/chromium PGSSLROOTCERT=/app/supabase.crt
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 INKMYCV_DB=postgres \
+    INKMYCV_PDF_CONCURRENCY=1 \
+    INKMYCV_CHROME_PATH=/usr/bin/chromium PGSSLROOTCERT=/app/supabase.crt
 USER node
 EXPOSE 3000
 CMD ["node", "server/src/start.js"]

@@ -101,9 +101,9 @@ export default function Landing({ children, start, account, leaving, onLogout, o
     </main>
     <footer className="landing-footer">
       <div className="footer-credit">
-        <img src="/careerpatra.svg" width="28" height="28" alt="" />
+        <img src="/inkmycv.svg" width="28" height="28" alt="" />
         <span className="footer-copyright">
-          <span>© {new Date().getFullYear()} CareerPatra.</span>
+          <span>© {new Date().getFullYear()} InkMyCV.</span>
           <span>All rights reserved.</span>
         </span>
       </div>

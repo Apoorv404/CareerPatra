@@ -59,7 +59,7 @@ export async function renderPdf(resume, signal) {
   let timer
   const close = () => browser?.close().catch(() => {})
   try {
-    const executablePath = process.env.CAREERPATRA_CHROME_PATH
+    const executablePath = process.env.INKMYCV_CHROME_PATH ?? process.env.CAREERPATRA_CHROME_PATH
     const chrome = executablePath ? { executablePath } : { channel: 'chrome' }
     browser = await chromium.launch({ ...chrome, chromiumSandbox: true, timeout: 10000 })
     signal.throwIfAborted()
