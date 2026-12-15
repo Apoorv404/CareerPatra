@@ -42,7 +42,7 @@ export function siteMetadata(siteUrl) {
     transformIndexHtml(html, context) {
       const path = context.path === '/index.html' ? '/' : context.path
       if (!Object.hasOwn(descriptions, path)) return
-      const title = html.match(/<title>(.*?)<\/title>/)[1]
+      const title = path === '/' ? 'Free Resume Builder with Watermark-Free PDFs | InkMyCV' : html.match(/<title>(.*?)<\/title>/)[1]
       const description = descriptions[path]
       const canonical = origin + path
       const tags = [
