@@ -82,7 +82,7 @@ function ProfileRow({ link, links, change, onRemove, autoFocus, showIcons, handl
           autoFocus={!link.label} value={rejected?.field === 'label' ? rejected.value : link.label}
           aria-invalid={rejected?.field === 'label' || conflict} aria-describedby={message ? errorId : undefined}
           onChange={event => edit('label', event.target.value)} onBlur={finishEdit} />}
-        <input ref={input} autoFocus={autoFocus && !custom} aria-label={name + ' URL'} inputMode="url" spellCheck={false}
+        <input id={link.id + '-url'} ref={input} autoFocus={autoFocus && !custom} aria-label={name + ' URL'} inputMode="url" spellCheck={false}
           placeholder={example} value={rejected?.field === 'url' ? rejected.value : link.url || starter}
           aria-invalid={invalid || rejected?.field === 'url' || conflict}
           aria-describedby={invalid || message ? errorId : undefined}

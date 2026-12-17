@@ -1,0 +1,53 @@
+.editor-heading.with-score {
+  position: sticky; top: 0; z-index: 2; background: var(--canvas);
+  padding-block: 10px; margin-block: -10px 8px;
+}
+.readiness-button {
+  padding: 7px 8px 7px 11px; gap: 7px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border); font-size: 13px;
+}
+.readiness-button strong, .readiness-button svg { color: var(--green) }
+.readiness-button svg { width: 15px }
+.editor .muted button[id]:focus, .editor .card .link[id]:focus {
+  outline: 2px solid var(--green); outline-offset: 2px;
+}
+.readiness-ring {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: conic-gradient(var(--green) var(--progress), var(--border) 0);
+  mask: radial-gradient(closest-side, transparent 62%, black 68%);
+}
+.auth.readiness-dialog {
+  width: min(530px, 94%); max-height: 86dvh; padding: clamp(16px, 4vw, 28px);
+  overflow-wrap: anywhere; overscroll-behavior: contain;
+}
+.readiness-dialog .tool { flex: none }
+.readiness-total { margin-top: 16px; color: var(--green); font-size: 32px }
+.readiness-total span { font-size: 16px; color: var(--muted); font-weight: 500 }
+.readiness-track { margin-block: 8px 12px; background: var(--border); border-radius: 6px }
+.readiness-track div { height: 7px; border-radius: inherit; background: var(--green) }
+.auth.readiness-dialog p { font-size: 13px; margin: 0 0 15px }
+.readiness-dialog details { border-top: 1px solid var(--border) }
+.readiness-dialog summary, .readiness-success {
+  display: flex; align-items: center; gap: 10px; padding: 15px 0; font-weight: 650;
+}
+.readiness-dialog summary { cursor: pointer }
+.readiness-dialog summary::-webkit-details-marker { display: none }
+.readiness-dialog summary span, .readiness-check span {
+  margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.readiness-dialog summary span, .readiness-check svg, .readiness-success { color: var(--green) }
+.readiness-dialog details[open] summary svg { transform: rotate(180deg) }
+.readiness-check {
+  padding: 10px 13px; margin-bottom: 9px; border-radius: 9px; line-height: 1.5;
+  background: var(--subtle); color: var(--muted); font-size: 13px;
+}
+.readiness-check .row { font-weight: 600; color: var(--ink); gap: 6px }
+.readiness-check svg { width: 15px; height: 15px }
+.readiness-links { display: flex; gap: 4px 16px; flex-wrap: wrap }
+.readiness-links button { color: var(--green); gap: 5px; padding: 5px 0; text-align: left }
+@media screen and (max-width: 460px) {
+  .with-score h1 { font-size: 20px }
+  .readiness-button { gap: 4px; font-size: 12px }
+  .readiness-button span span { display: none }
+  .auth.readiness-dialog h2 { font-size: 20px }
+}

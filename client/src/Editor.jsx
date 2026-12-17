@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import {
   ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CodeXml, Eye, EyeOff,
   Award, FileText, FolderOpen, GraduationCap, Plus, Trash2, Trophy, UserRound, X,
@@ -7,6 +7,7 @@ import { bullet, entry, section, scoreTypes } from '../../shared/draft.js'
 import { moveSection, remove, replace, webLink } from './draft'
 import { ProfileEditor } from './SocialLinks'
 import ReorderList from './ReorderList'
+import ReadinessScore from './ReadinessScore'
 import { educationDates, scoreValue } from './education'
 import { contactExample, examples } from './examples'
 
@@ -24,10 +25,10 @@ function Field({ label, value, change, ...props }) {
   return <label>{label}<input {...props} value={value} onChange={e => change(e.target.value)} /></label>
 }
 
-function UrlField({ value = '', change, label, placeholder }) {
+function UrlField({ id, value = '', change, label, placeholder }) {
   const invalid = value.trim() && !webLink(value)
   return <div>
-    <Field type="url" label={label} placeholder={placeholder} value={value} change={change}
+    <Field id={id} type="url" label={label} placeholder={placeholder} value={value} change={change}
       aria-invalid={Boolean(invalid)} />
     {invalid && <small className="danger">Enter a web address such as {placeholder}.</small>}
   </div>
@@ -48,17 +49,17 @@ function EducationFields({ item, update }) {
   const percentage = scoreType === 'Percentage'
   const changeDates = changes => update({ ...item, dates: '', ...dates, ...changes })
   return <div className="fields">
-    <Field label="Institution" value={item.title} placeholder={example.title}
+    <Field id={item.id + '-title'} label="Institution" value={item.title} placeholder={example.title}
       change={title => update({ ...item, title })} />
     <Field label="Location" value={item.location ?? ''} placeholder={example.location}
       change={location => update({ ...item, location })} />
-    <Field label="Degree type" value={item.detail} placeholder={example.detail}
+    <Field id={item.id + '-detail'} label="Degree type" value={item.detail} placeholder={example.detail}
       change={detail => update({ ...item, detail })} />
     <Field label="Field of study" value={item.fieldOfStudy ?? ''} placeholder={example.fieldOfStudy}
       change={fieldOfStudy => update({ ...item, fieldOfStudy })} />
     <Field label="Start month / year" value={dates.startDate} placeholder={example.startDate}
       change={startDate => changeDates({ startDate })} />
-    <Field label="Graduation month / year" value={dates.graduationDate} placeholder={example.graduationDate}
+    <Field id={item.id + '-graduation'} label="Graduation month / year" value={dates.graduationDate} placeholder={example.graduationDate}
       change={graduationDate => changeDates({ graduationDate })} />
     <label>Score type
       <select value={scoreType} onChange={e => update({ ...item, scoreType: e.target.value })}>
@@ -89,23 +90,23 @@ function EntryEditor({ item, kind, index, update, onDelete }) {
       <Tool icon={Trash2} label={'Delete entry ' + (index + 1)} onClick={onDelete} />
     </div>
     {kind === 'education' ? <EducationFields item={item} update={update} /> : <div className="fields">
-      <Field label={titles[kind] || 'Title'} value={item.title} placeholder={example?.title}
+      <Field id={item.id + '-title'} label={titles[kind] || 'Title'} value={item.title} placeholder={example?.title}
         change={title => update({ ...item, title })} />
-      {!skills && <Field label="Dates" value={item.dates} placeholder={example?.dates}
+      {!skills && <Field id={item.id + '-dates'} label="Dates" value={item.dates} placeholder={example?.dates}
         change={dates => update({ ...item, dates })} />}
-      <Field className="wide" label={detailLabels[kind] || 'Details'} value={item.detail}
+      <Field id={item.id + '-detail'} className="wide" label={detailLabels[kind] || 'Details'} value={item.detail}
         placeholder={example?.detail} change={detail => update({ ...item, detail })} />
-      {linkLabels[kind] && <UrlField label={linkLabels[kind] + ' (optional)'} value={item.url}
+      {linkLabels[kind] && <UrlField id={item.id + '-url'} label={linkLabels[kind] + ' (optional)'} value={item.url}
         placeholder={example?.url} change={url => update({ ...item, url })} />}
     </div>}
     {item.bullets.map((point, i) =>
       <div className="point" key={point.id}>
-        <textarea aria-label={'Bullet ' + (i + 1)} rows="2" value={point.text} placeholder={example?.bullet}
+        <textarea id={point.id + '-text'} aria-label={'Bullet ' + (i + 1)} rows="2" value={point.text} placeholder={example?.bullet}
           onChange={e => setBullets(replace(item.bullets, { ...point, text: e.target.value }))} />
         <Tool icon={X} label={'Delete bullet ' + (i + 1)} onClick={() => setBullets(remove(item.bullets, point.id))} />
       </div>
     )}
-    <button className="link" onClick={() => setBullets([...item.bullets, bullet()])}><Plus />Add bullet</button>
+    <button id={item.id + '-add-bullet'} className="link" onClick={() => setBullets([...item.bullets, bullet()])}><Plus />Add bullet</button>
   </div>
 }
 
@@ -119,12 +120,20 @@ const contactFields = {
   name: 'Full name', title: 'Professional title', location: 'Location', email: 'Email', phone: 'Phone',
 }
 
-export default function Editor({ draft, change }) {
+export default function Editor({ draft, change, signedIn }) {
   const [expanded, expand] = useState('contact')
+  const [target, setTarget] = useState(null)
   const { contact, sections } = draft
   const editContact = changes => change({ ...draft, contact: { ...contact, ...changes } })
   const setSections = sections => change({ ...draft, sections })
   const toggle = id => expand(expanded === id ? null : id)
+
+  useLayoutEffect(() => {
+    if (!target) return
+    const control = document.getElementById(target.id)
+    control?.focus({ preventScroll: true })
+    control?.scrollIntoView({ block: 'center' })
+  }, [target])
 
   function addSection() {
     const added = section()
@@ -133,7 +142,13 @@ export default function Editor({ draft, change }) {
   }
 
   return <div className="editor">
-    <h1>Resume editor</h1>
+    <div className={'row editor-heading' + (signedIn ? ' with-score' : '')}>
+      <h1>Resume editor</h1>
+      {signedIn && <ReadinessScore draft={draft} onJump={next => {
+        expand(next.sectionId)
+        setTarget({ ...next })
+      }} />}
+    </div>
     <div className="card">
       <div className="bar">
         <Toggle icon={UserRound} name="Contact details" open={expanded === 'contact'} toggle={() => toggle('contact')} />
@@ -141,7 +156,7 @@ export default function Editor({ draft, change }) {
       </div>
       {expanded === 'contact' && <div className="fields content">
         {Object.entries(contactFields).map(([key, label]) =>
-          <Field key={key} label={label} value={contact[key] ?? ''} placeholder={contactExample[key]}
+          <Field key={key} id={'contact-' + key} label={label} value={contact[key] ?? ''} placeholder={contactExample[key]}
             className={key === 'location' ? 'wide' : undefined}
             change={value => editContact({ [key]: value })} />
         )}
@@ -165,12 +180,12 @@ export default function Editor({ draft, change }) {
             onClick={() => setSections(moveSection(sections, s.id, -1))} />
           <Tool icon={ArrowDown} label={'Move ' + name + ' down'} disabled={i === sections.length - 1}
             onClick={() => setSections(moveSection(sections, s.id, 1))} />
-          <Tool icon={s.visible ? Eye : EyeOff} label={(s.visible ? 'Hide ' : 'Show ') + name}
+          <Tool id={s.id + '-visibility'} icon={s.visible ? Eye : EyeOff} label={(s.visible ? 'Hide ' : 'Show ') + name}
             onClick={() => patch({ visible: !s.visible })} />
           <Tool icon={ChevronDown} label={'Toggle ' + name} onClick={() => toggle(s.id)} />
         </div>
         {open && <div className="content">
-          <Field label="Section name" value={s.name} placeholder="Positions of Responsibility" change={name => patch({ name })}
+          <Field id={s.id + '-name'} label="Section name" value={s.name} placeholder="Positions of Responsibility" change={name => patch({ name })}
             autoFocus onFocus={e => e.target.select()} />
           {s.entries.map((item, index) =>
             <EntryEditor key={item.id} item={item} kind={s.kind} index={index}
@@ -178,7 +193,7 @@ export default function Editor({ draft, change }) {
               onDelete={() => patch({ entries: remove(s.entries, item.id) })} />
           )}
           <div className="row">
-            <button className="link" onClick={() => {
+            <button id={s.id + '-add'} className="link" onClick={() => {
               const added = entry()
               if (s.kind === 'education') added.scoreType = 'CGPA'
               patch({ entries: [...s.entries, added] })

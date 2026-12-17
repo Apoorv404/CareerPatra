@@ -153,7 +153,7 @@ export default function Workspace({ user, appearance, updateAppearance, children
       {status === 'failed' && <button onClick={() => queue ? queue.flush() : edit(draft)}>Retry save</button>}
     </div>}
     <main inert={leaving}>
-      <Editor draft={draft} change={edit} />
+      <Editor draft={draft} change={edit} signedIn={Boolean(account)} />
       <Preview draft={draft} font={font} onFontChange={next => edit(draft, next)} />
     </main>
   </>
