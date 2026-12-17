@@ -7,14 +7,13 @@ import secrets
 import shutil
 import subprocess
 import sys
-import time
 
-import httpx
 from dotenv import dotenv_values
+
+from .service import SERVICE_URL, wait_for_service
 
 
 ENV_FILE = Path(__file__).resolve().with_name(".env")
-SERVICE_URL = "http://127.0.0.1:8000"
 
 
 def service_console():
@@ -26,22 +25,6 @@ def service_console():
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = subprocess.SW_HIDE
     return {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": startup}
-
-
-def wait_for_service(service, token):
-    # Older services may recommend a field without checked evidence or job titles.
-    deadline = time.monotonic() + 20
-    with httpx.Client(timeout=1, trust_env=False) as client:
-        while time.monotonic() < deadline and service.poll() is None:
-            try:
-                response = client.get(SERVICE_URL + "/ready", headers={"Authorization": "Bearer " + token})
-            except httpx.RequestError:
-                time.sleep(0.2)
-                continue
-            if response.status_code == 200 and response.json() == {"schema": "sections-v4"}:
-                return
-            break
-    raise SystemExit("Could not start the current review service. Stop any old server on port 8000 and restart.")
 
 
 def main():
@@ -71,7 +54,10 @@ def main():
         **service_console(),
     )
     try:
-        wait_for_service(service, shared["INKMYCV_REVIEW_TOKEN"])
+        try:
+            wait_for_service(service, shared["INKMYCV_REVIEW_TOKEN"])
+        except RuntimeError as exc:
+            raise SystemExit(str(exc)) from None
         result = subprocess.run(
             [npm, "run", "dev"], cwd=root,
             env=dict(shared, INKMYCV_REVIEW_URL=SERVICE_URL),

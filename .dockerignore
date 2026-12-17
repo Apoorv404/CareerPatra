@@ -18,6 +18,14 @@ server/*
 !server/src/**
 !shared/
 !shared/*.js
+!review/
+review/*
+!review/requirements.txt
+!review/app.py
+!review/feedback.py
+!review/grammar.py
+!review/host.py
+!review/service.py
 **/.env*
 **/.data
 **/*.sqlite*

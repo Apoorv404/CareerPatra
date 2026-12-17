@@ -45,6 +45,20 @@ Projects count equally with work experience. Checks across entries or bullets gi
 
 The score updates in your browser using visible résumé content, even before autosave finishes. It runs independently of AI Review and sends no additional requests. It cannot predict an employer’s screening results or measure a match to a particular job.
 
+## Optional AI review
+
+When enabled, signed-in users can preview the filtered text of their saved résumé before sending it to Groq. Review suggestions are optional. The ATS score runs locally even when AI review is off.
+
+### Hosting AI review on Render
+
+The Docker image starts Express on the public port. The optional FastAPI process listens only on loopback. The launcher generates a new shared token on startup and checks the private service before advertising reviews. Leave `INKMYCV_REVIEW_URL` and `INKMYCV_REVIEW_TOKEN` unset for this setup.
+
+1. Verify the dedicated Groq organization is on [Free](https://console.groq.com/settings/billing) and enable [Zero Data Retention](https://console.groq.com/docs/your-data) before enabling review. A key cannot verify the billing plan.
+2. In the existing Docker web service’s Environment settings, set `GROQ_API_KEY` to a private project key and `INKMYCV_GROQ_FREE_CONFIRMED` to `1`. Keep the database settings unchanged. Never put the key in Git, a Docker build argument or a Vite variable.
+3. Deploy and check the server log for `Private AI review ready on loopback.` This checks the service without using Groq quota. Test the signed-in flow with fictional data before submitting real content.
+
+To disable bundled review, remove the confirmation variable and redeploy. If the plan changes, disable review before switching. If the private process fails its startup check, the editor still starts with AI review disabled.
+
 ## Privacy and account deletion
 
 Anyone who uses the same browser profile can open a guest draft. Clearing site data removes it.
