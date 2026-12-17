@@ -10,6 +10,7 @@ import AccountMenu from './AccountMenu'
 import Editor from './Editor'
 import Preview from './Preview'
 import { ReviewButton, SupportButton } from './Upcoming'
+import ReviewDialog from './ReviewDialog'
 
 export default function Workspace({ user, appearance, updateAppearance, children, openAuth, leaving, onLogout, onHome, onDelete }) {
   const { account, resume, version } = user
@@ -20,6 +21,7 @@ export default function Workspace({ user, appearance, updateAppearance, children
   const [status, setStatus] = useState(resume ? 'saved' : 'ready')
   const [error, setError] = useState(null)
   const [download, setDownload] = useState(null)
+  const [reviewing, setReviewing] = useState(false)
   const downloading = Boolean(download)
   const [queue] = useState(() => account && autosave(account.id, version, (state, failure) => {
     setStatus(state)
@@ -131,8 +133,12 @@ export default function Workspace({ user, appearance, updateAppearance, children
         <span>Saved on this browser only</span>
         <button onClick={() => openAuth('login')}>Log in</button>
       </>}
-      <ReviewButton />
+      {account && user.reviewEnabled
+        ? <ReviewButton onClick={() => setReviewing(true)} disabled={blocked || status === 'failed'} />
+        : <ReviewButton onLogin={!account ? () => openAuth('review-login') : undefined} />}
     </div>
+    {reviewing && <ReviewDialog draft={draft} edit={edit} accountId={account.id}
+      version={queue.savedVersion()} saveStatus={status} close={() => setReviewing(false)} />}
     {download && <div className="notice">
       <span role="status">Preparing your PDF. It may take longer if other downloads are ahead of yours.</span>
       <button onClick={() => download.abort()}>Cancel download</button>

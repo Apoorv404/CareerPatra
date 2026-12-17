@@ -2,6 +2,7 @@ import { openDatabase } from './sqlite.js'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { createPdfQueue, renderPdf } from './pdf.js'
+import { addReviewRoute, reviewClient } from './review.js'
 import { repeatedPlatforms, validDraft } from '../../shared/draft.js'
 import { fonts } from '../../shared/fonts.js'
 import { resumeFilename } from '../../shared/resumeFilename.js'
@@ -11,7 +12,7 @@ import {
 
 const cookie = 'careerpatra_session'
 
-export function createApi(directory, makePdf = renderPdf, db = openDatabase(directory)) {
+export function createApi(directory, makePdf = renderPdf, db = openDatabase(directory), review = reviewClient()) {
   const api = express()
   api.disable('x-powered-by')
   const proxyHops = process.env.INKMYCV_PROXY_HOPS ?? process.env.CAREERPATRA_PROXY_HOPS
@@ -36,8 +37,14 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
   })
   api.use(express.json({ limit: '512kb' }))
 
-  api.get('/session', async (req, res) => res.json(await readSession(db, req.token)))
+  async function sessionData(token) {
+    const data = await readSession(db, token)
+    if (review && data.account) data.reviewEnabled = true
+    return data
+  }
+  api.get('/session', async (req, res) => res.json(await sessionData(req.token)))
   api.get('/stats', async (req, res) => res.json(await db.stats()))
+  addReviewRoute(api, db, review)
 
   const limit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30,
@@ -60,7 +67,7 @@ export function createApi(directory, makePdf = renderPdf, db = openDatabase(dire
     }
     const token = await startSession(db, id, req.token)
     res.cookie(cookie, token, { ...cookieOptions, maxAge: sessionSeconds * 1000 })
-    res.json(await readSession(db, token))
+    res.json(await sessionData(token))
   })
 
   api.put('/resume', async (req, res) => {

@@ -82,19 +82,14 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
   padding: 3px 7px; border-radius: 6px; background: var(--surface);
   border: 1px solid var(--border); font-size: 10px; font-weight: 550;
 }
-.review:disabled { background: var(--tint); color: var(--green) }
+.account-strip .review:disabled { background: var(--subtle); color: var(--muted); opacity: .7; cursor: not-allowed }
 @media screen and (max-width: 780px) {
   .account-strip { flex-wrap: wrap; column-gap: 6px; row-gap: 4px }
-  .account-strip .upcoming { font-size: 12px; padding: 6px; gap: 5px }
-  .account-strip .review { margin-left: auto }
-}
-@media screen and (max-width: 520px) {
-  .account-strip .upcoming small span { display: none }
-  .account-strip .upcoming small { text-transform: capitalize; padding: 2px 4px }
+  .account-strip .review { margin-left: auto; font-size: 12px; padding: 6px; gap: 5px }
 }
 @media screen and (max-width: 380px) {
-  .account-strip .upcoming svg { display: none }
-  .account-strip .upcoming { padding: 5px 3px; font-size: 11px }
+  .account-strip .review svg { display: none }
+  .account-strip .review { padding: 5px 3px; font-size: 11px }
 }
 .notice { padding: 12px 16px; background: var(--tint); border-radius: 10px; flex-wrap: wrap }
 .notice[role=status] { max-width: none; justify-content: center }

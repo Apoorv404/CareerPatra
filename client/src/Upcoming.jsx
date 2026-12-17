@@ -19,6 +19,9 @@ export function SupportButton() {
   return <Upcoming icon={Heart} className="support">Support me</Upcoming>
 }
 
-export function ReviewButton() {
-  return <Upcoming icon={Sparkles} className="review">Submit for AI review</Upcoming>
+export function ReviewButton({ onClick, disabled, onLogin }) {
+  return <button type="button" className="review" onClick={onLogin || onClick} disabled={disabled || (!onLogin && !onClick)}
+    aria-haspopup="dialog" title={onLogin ? 'Log in to review your résumé with AI' : !onClick ? 'AI review is unavailable' : undefined}>
+    <Sparkles aria-hidden="true" />Review résumé with AI
+  </button>
 }

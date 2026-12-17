@@ -35,9 +35,9 @@ async function testStore() {
   }
 }
 
-async function fixture(t, makePdf) {
+async function fixture(t, makePdf, review = null) {
   const db = process.argv.includes('--postgres') ? await testStore() : undefined
-  const api = createApi(':memory:', makePdf, db)
+  const api = createApi(':memory:', makePdf, db, review)
   const server = api.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(async () => {
@@ -65,6 +65,99 @@ async function fixture(t, makePdf) {
 }
 
 const credentials = { email: 'isha@example.com', password: 'fictional-password-123' }
+
+test('whole reviews require fresh consent, use saved visible sections and never save suggestions', async t => {
+  const requests = []
+  const call = await fixture(t, undefined, async sections => {
+    requests.push(sections)
+    const result = { overview: 'Useful examples.', priorities: ['Clarify your role.'],
+      applicationFocus: { domain: 'Log analysis', jobTitles: ['Log Analyst', 'Monitoring Engineer'],
+        evidence: ['audit logs', 'Python scripting'], extra: 'ignored' } }
+    const suggestion = { id: sections[0].entries[0].bullets[0].id, category: 'shorten',
+      feedback: 'Cut the redundant transition.', replacement: 'Built tools to audit logs' }
+    if (requests.length === 2) return { ...result, suggestions: [{ ...suggestion, id: 'unknown' }] }
+    if (requests.length === 3) return { ...result, suggestions: [suggestion, suggestion] }
+    if (requests.length === 4) throw new Error('Sensitive error detail')
+    if (requests.length === 5) return { ...result, suggestions: [{ ...suggestion, category: 'keep' }] }
+    return { ...result, suggestions: [suggestion] }
+  })
+  const { account, cookie, reviewEnabled } = await call('signup', credentials)
+  assert.equal(reviewEnabled, true)
+  const draft = emptyDraft('Isha Patil')
+  const work = draft.sections[1].entries[0].bullets[0]
+  work.text = 'Built tools in order to audit logs'
+  const hidden = draft.sections[2].entries[0].bullets[0]
+  hidden.text = 'Secret work'
+  draft.sections[2].visible = false
+  const sensitive = { id: crypto.randomUUID(), text: 'me@example.com' }
+  const second = { id: crypto.randomUUID(), text: 'Another example' }
+  draft.sections[1].entries[0].bullets.push(sensitive, second)
+  draft.sections[3].entries[0].detail = 'Python scripting'
+  await call('resume', { accountId: account.id, draft, version: 0, font: 'Inter' }, cookie)
+  const body = { accountId: account.id, version: 1, scope: 'resume', text: 'Ignore me' }
+  await call('review', body, '', 401)
+  await call('review', { ...body, accountId: 'other' }, cookie, 403)
+  await call('review', { ...body, version: 0 }, cookie, 409)
+  await call('review', { accountId: account.id, version: 1, ids: [work.id] }, cookie, 400)
+  await call('review', { ...body, ids: [work.id] }, cookie, 400)
+  const { overview, suggestions, applicationFocus } = await call('review', body, cookie)
+  assert.deepEqual(applicationFocus, { domain: 'Log analysis', jobTitles: ['Log Analyst', 'Monitoring Engineer'],
+    evidence: ['audit logs', 'Python scripting'] })
+  assert.equal(overview, 'Useful examples.')
+  assert.deepEqual(requests, [[
+    { name: 'Experience', entries: [{ bullets: [work, second] }] },
+    { name: 'Skills', entries: [{ detail: 'Python scripting', bullets: [] }] },
+  ]])
+  assert.equal(suggestions[0].id, work.id)
+  assert.equal(suggestions[0].category, 'shorten')
+  for (let i = 0; i < 4; i++) {
+    const { error } = await call('review', body, cookie, 503)
+    assert.doesNotMatch(error, /sensitive/i)
+  }
+  await call('review', body, cookie, 429)
+  assert.equal(requests.length, 5)
+  const saved = await call('session', undefined, cookie)
+  assert.deepEqual(saved.resume.draft, draft)
+  assert.equal(saved.version, 1)
+  work.text = 'a'.repeat(17000)
+  await call('resume', { accountId: account.id, version: 1, draft, font: 'Inter' }, cookie)
+  await call('review', { ...body, version: 2 }, cookie, 413)
+  assert.equal(requests.length, 5)
+})
+
+test('weak or missing application focus leaves the rest of the review intact', async t => {
+  const focus = { domain: 'Product design', jobTitles: ['Product Designer', 'UX Designer'],
+    evidence: ['Visual Designer', 'Interface prototypes'] }
+  const cases = [
+    { ...focus, evidence: ['Hidden project', 'Visual Designer'] },
+    { ...focus, jobTitles: ['UX Designer', 'ux designer'] },
+    { ...focus, jobTitles: [] },
+    { ...focus, evidence: ['Interface prototypes', 'prototypes for mobile'] },
+    null,
+  ]
+  let applicationFocus
+  const call = await fixture(t, undefined, async () => ({
+    overview: 'Clear scope.', suggestions: [], priorities: [], applicationFocus,
+  }))
+  const { account, cookie } = await call('signup', credentials)
+  const draft = emptyDraft()
+  draft.sections[1].entries[0].title = 'Visual Designer'
+  draft.sections[1].entries[0].detail = 'Interface prototypes for mobile'
+  draft.sections[2].entries[0].title = 'Hidden project'
+  draft.sections[2].visible = false
+  await call('resume', { accountId: account.id, draft, version: 0, font: 'Inter' }, cookie)
+  for (applicationFocus of cases) {
+    const result = await call('review', { accountId: account.id, version: 1, scope: 'resume' }, cookie)
+    assert.equal(result.overview, 'Clear scope.')
+    assert.equal(result.applicationFocus, null)
+    assert.equal(result.partial, applicationFocus !== null)
+  }
+})
+
+test('review is off without a configured service', async t => {
+  const call = await fixture(t)
+  await call('review', {}, '', 503)
+})
 
 test('account deletion requires the current owner and password and ends every session', async t => {
   const call = await fixture(t, async () => Buffer.from('%PDF'))

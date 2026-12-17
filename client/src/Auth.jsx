@@ -8,6 +8,7 @@ export default function Auth({ mode, setMode, onLogin }) {
   const [error, setError] = useState('')
   const [show, setShow] = useState(false)
   const signup = mode === 'signup'
+  const reviewLogin = mode === 'review-login'
   useEffect(() => { dialog.current.showModal() }, [])
 
   async function submit(event) {
@@ -17,7 +18,7 @@ export default function Auth({ mode, setMode, onLogin }) {
     setBusy(true)
     setError('')
     try {
-      onLogin(await session(mode, values))
+      onLogin(await session(signup ? 'signup' : 'login', values))
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -28,8 +29,10 @@ export default function Auth({ mode, setMode, onLogin }) {
     onCancel={e => busy ? e.preventDefault() : setMode(null)}>
     <button aria-label="Close" className="tool close" disabled={busy} onClick={() => setMode(null)}><X /></button>
     <span className="badge"><LockKeyhole /></span>
-    <h2 id="auth-title">{signup ? 'Create your account' : 'Welcome back'}</h2>
-    <p>{signup ? 'Save your résumé to your account and edit it across devices.' : 'Log in to open your last saved résumé.'}</p>
+    <h2 id="auth-title">{signup ? 'Create your account' : reviewLogin ? 'Log in for AI review' : 'Welcome back'}</h2>
+    <p>{signup ? 'Save your résumé to your account and edit it across devices.'
+      : reviewLogin ? 'AI review uses the résumé saved to your account. Your guest draft stays on this device.'
+        : 'Log in to open your last saved résumé.'}</p>
     <form onSubmit={submit}>
       <label>Email address
         <input name="email" type="email" autoComplete="email" required maxLength={254} autoFocus />

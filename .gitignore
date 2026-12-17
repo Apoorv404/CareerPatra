@@ -8,8 +8,28 @@ dist/
 .dev.vars.*
 .wrangler/
 coverage/
+playwright-report/
+test-results/
+
+# Python review service
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# Local storage
 .data/
 *.sqlite*
 
-# Local project instructions
-/AGENTS.md
+# Local instructions, review plans and reports
+*.md
+*.markdown
+
+# OS metadata
+.DS_Store
+Thumbs.db
