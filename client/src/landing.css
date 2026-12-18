@@ -47,7 +47,7 @@
 .account-details .delete-option:hover:enabled { color: var(--danger); background: var(--danger-tint) }
 .landing-footer, .footer-credit, .footer-support { display: flex; align-items: center; gap: 10px }
 .landing-footer {
-  justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px solid var(--border);
+  flex-direction: column; gap: 16px; border-top: 1px solid var(--border);
   padding: 24px 0; font-size: 13px; color: var(--muted);
 }
 .footer-credit { color: var(--ink); font-weight: 600 }
@@ -62,9 +62,6 @@
 .footer-author:hover, .footer-author:focus-visible { text-decoration: underline }
 .landing-footer a.support { background: var(--tint); padding: 11px 16px; border-radius: 24px }
 .landing-footer .support svg { fill: currentColor }
-@media screen and (max-width: 1000px) {
-  .landing-footer { flex-direction: column; gap: 16px }
-}
 @media print { .landing-footer { display: none } }
 .upcoming:disabled {
   opacity: 1; cursor: default; font-size: 13px; gap: 7px; padding: 7px 9px;
