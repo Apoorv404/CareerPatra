@@ -7,7 +7,7 @@ import { SupportButton } from './Upcoming'
 const benefits = [
   [SlidersHorizontal, 'Make it yours', 'Reorder sections, add your own and choose from five font styles.'],
   [CloudCheck, 'Pick up where you left off', 'Log in on another device to open your latest saved résumé.'],
-  [Download, 'Watermark-free PDFs', 'Print or save an A4 PDF for free, even as a guest. Sign in to download your saved résumé directly.'],
+  [Download, 'Watermark-free PDFs', 'Print or save an A4 PDF for free, even as a guest.'],
   [Gauge, 'Live ATS Readiness Score', 'See your score update as you type. Select a suggestion to jump straight to the field or bullet that needs work.'],
   [Sparkles, 'Optional AI review', 'When review is available, preview what you’ll share from your saved résumé. Accept or dismiss each suggested edit.'],
 ]
