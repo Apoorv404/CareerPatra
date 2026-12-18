@@ -2,6 +2,13 @@ export const scoreTypes = ['GPA', 'CGPA', 'Percentage']
 
 export const educationFields = ['location', 'fieldOfStudy', 'startDate', 'graduationDate']
 
+export const skillCategories = ['Programming Languages', 'Libraries/Frameworks', 'Tools / Platforms', 'Databases']
+
+export function skillCategory(title) {
+  const key = title.replace(/\s+/g, '').toLowerCase()
+  return skillCategories.find(name => name.replace(/\s+/g, '').toLowerCase() === key)
+}
+
 export function profile(label, url = '') {
   return { id: crypto.randomUUID(), label, url }
 }

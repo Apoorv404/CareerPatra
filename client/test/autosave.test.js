@@ -1,6 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { autosave } from '../src/account.js'
+import { emptyDraft } from '../../shared/draft.js'
+import { autosave, session } from '../src/account.js'
+
+test('login refuses incomplete saved résumé data instead of opening a blank editor', async t => {
+  const account = { id: 'existing' }
+  const resume = { draft: emptyDraft('Isha'), font: 'Inter' }
+  const responses = [
+    { account, version: 4, resume: null },
+    { account, version: 0, resume },
+    { account, version: -1, resume },
+    { account, version: 4, resume },
+  ]
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([url, options.method])
+    return Response.json(responses.shift())
+  })
+  for (let i = 0; i < 3; i++) {
+    await assert.rejects(session('login', {}), /Your account draft has not been changed/)
+  }
+  assert.deepEqual(await session('login', {}), { account, version: 4, resume })
+  assert.deepEqual(calls, Array(4).fill(['/api/login', 'POST']))
+})
 
 test('no save on load, rapid changes coalesce, later edits wait for the new version', async () => {
   const calls = []

@@ -138,6 +138,13 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--green); out
 .danger { color: var(--danger) }
 .entry-form { margin: 16px 0; border-block: 1px solid var(--border); padding: 10px 0 }
 .entry-form .fields { margin: 8px 0 }
+.skill-options { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px }
+.skill-options span { width: 100%; color: var(--muted); font-size: 13px; font-weight: 550 }
+.skill-options button {
+  background: var(--tint); color: var(--green); font-size: 12px; padding: 8px 10px; gap: 4px;
+}
+.skill-options button:hover:enabled { box-shadow: inset 0 0 0 1px var(--green) }
+.skill-options svg { width: 14px; height: 14px }
 .fields label:has(.wide) { grid-column: 1 / -1 }
 .fields > div { grid-column: 1 / -1 }
 article a { color: #000; text-underline-offset: .16em }
@@ -190,15 +197,21 @@ article h2 {
 .record + .record { margin-top: .7em }
 .record .row { align-items: baseline; gap: 1em }
 .education-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1em }
-.education-heading > :last-child { flex-shrink: 0; max-width: 44%; text-align: right }
-.education-heading span { color: #445263 }
+.education-period { flex-shrink: 0; max-width: 48%; text-align: right }
+.education-period time, .education-heading span { display: inline-block; max-width: 100% }
 .record b { font-size: 1.08em; color: #000 }
 time { flex-shrink: 0; max-width: 45%; font-size: .94em; font-weight: 500 }
 em { color: #445263 }
 ul { padding-left: 1.55em; margin: .34em 0 0 }
 li { padding-left: .15em; margin-top: .17em; white-space: pre-line }
-.skills .record { margin-top: .26em }
-.skills b { font-size: 1em }
+.experience-heading, .project-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 1em }
+.experience-heading > span, .project-heading > span { margin-left: auto; text-align: right }
+.skills .record {
+  display: grid; grid-template-columns: 27% minmax(0, 1fr); column-gap: 1em;
+  margin-top: .18em;
+}
+.skills .record > :only-child { grid-column: 1 / -1 }
+.skills .record ul:first-child { margin-top: 0 }
 
 @media screen and (min-width: 901px) and (max-width: 1010px) {
   .toolbar { gap: 7px }

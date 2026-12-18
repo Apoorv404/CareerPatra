@@ -16,7 +16,7 @@
 .account-strip > span { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .account-strip button, .notice button { color: var(--green); flex-shrink: 0; padding: 5px }
 .account-strip svg { width: 15px }
-.account-strip ~ main { padding-top: 16px }
+@media screen { .account-strip ~ main { padding-top: 16px } }
 .account-strip .review:only-child { margin-left: auto }
 
 /* Account disclosure shared by the home page and editor. */

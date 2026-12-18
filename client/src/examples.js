@@ -23,7 +23,7 @@ export const examples = {
     bullet: 'Secured second rank in the department in Semester VI.',
   },
   experience: {
-    title: 'Software Development Intern', detail: 'Kaveri Byte Labs · Bengaluru, Karnataka',
+    title: 'Software Development Intern', detail: 'Kaveri Byte Labs', location: 'Bengaluru, Karnataka',
     dates: 'May 2025 – Jul 2025',
     bullet: 'Built a dashboard to track UPI payment failures across 12 test merchants.',
   },

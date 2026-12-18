@@ -1,3 +1,5 @@
+import { skillCategory } from './draft.js'
+
 // Reject an oversized document rather than silently reviewing only part of it.
 export const reviewSizeLimit = 16000
 
@@ -46,7 +48,9 @@ export function reviewSections(draft) {
       // Match the fields rendered by ResumeDocument. Never spread stored objects
       // into a review request, even when a section is visible.
       const info = { title: clean(entry.title), detail: clean(entry.detail) }
+      if (section.kind === 'skills' && skillCategory(info.title) && !info.detail && !bullets.length) continue
       if (section.kind !== 'skills') info.dates = clean(entry.dates)
+      if (section.kind === 'experience') info.location = clean(entry.location)
       if (section.kind === 'education') {
         info.location = clean(entry.location)
         info.fieldOfStudy = clean(entry.fieldOfStudy)

@@ -15,6 +15,11 @@ const legacyProfiles = {
 
 function exampleEntry(kind, bullets = []) {
   const { bullet, ...fields } = examples[kind]
+  // The original demo kept the organisation and location in a single field.
+  if (kind === 'experience') {
+    fields.detail += ' · ' + fields.location
+    delete fields.location
+  }
   return { ...entry('', '', '', bullets), ...fields }
 }
 

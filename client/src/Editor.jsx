@@ -3,8 +3,8 @@ import {
   ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CodeXml, Eye, EyeOff,
   Award, FileText, FolderOpen, GraduationCap, Plus, Trash2, Trophy, UserRound, X,
 } from 'lucide-react'
-import { bullet, entry, section, scoreTypes } from '../../shared/draft.js'
-import { moveSection, remove, replace, webLink } from './draft'
+import { bullet, entry, section, scoreTypes, skillCategories, skillCategory } from '../../shared/draft.js'
+import { addSkillCategory, moveSection, remove, replace, webLink } from './draft'
 import { ProfileEditor } from './SocialLinks'
 import ReorderList from './ReorderList'
 import ReadinessScore from './ReadinessScore'
@@ -76,29 +76,70 @@ function EducationFields({ item, update }) {
   </div>
 }
 
-function EntryEditor({ item, kind, index, update, onDelete }) {
+function ExperienceFields({ item, update }) {
+  const example = examples.experience
+  return <div className="fields">
+    <Field id={item.id + '-detail'} label="Organisation" value={item.detail} placeholder={example.detail}
+      change={detail => update({ ...item, detail })} />
+    <Field id={item.id + '-title'} label="Position" value={item.title} placeholder={example.title}
+      change={title => update({ ...item, title })} />
+    <Field id={item.id + '-location'} label="Location" value={item.location ?? ''} placeholder={example.location}
+      change={location => update({ ...item, location })} />
+    <Field id={item.id + '-dates'} label="Duration" value={item.dates} placeholder={example.dates}
+      change={dates => update({ ...item, dates })} />
+  </div>
+}
+
+const skillHints = {
+  'Programming Languages': 'Python, Java, SQL',
+  'Libraries/Frameworks': 'Flask, React, NumPy',
+  'Tools / Platforms': 'Linux, Git, Docker',
+  Databases: 'PostgreSQL, MongoDB',
+}
+
+function SkillOptions({ entries, add }) {
+  const used = new Set(entries.map(item => skillCategory(item.title)))
+  const available = skillCategories.filter(title => !used.has(title))
+  if (!available.length) return null
+  return <div className="skill-options" role="group" aria-label="Optional skill categories">
+    <span>Optional categories</span>
+    {available.map(title => <button key={title} onClick={() => add(title)}>
+      <Plus aria-hidden="true" />{title}
+    </button>)}
+  </div>
+}
+
+function EntryFields({ item, kind, update }) {
+  if (kind === 'education') return <EducationFields item={item} update={update} />
+  if (kind === 'experience') return <ExperienceFields item={item} update={update} />
   const skills = kind === 'skills'
   const example = examples[kind]
   const titles = { skills: 'Category', certifications: 'Certification name', awards: 'Honour or award' }
-  const detailLabels = { experience: 'Organisation', projects: 'Technologies',
+  const detailLabels = { projects: 'Technologies',
     skills: 'Skills', certifications: 'Issuer', awards: 'Awarding organisation' }
-  const setBullets = bullets => update({ ...item, bullets })
+  return <div className="fields">
+    <Field id={item.id + '-title'} className={skills ? 'wide' : undefined}
+      label={titles[kind] || 'Title'} value={item.title} placeholder={example?.title}
+      change={title => update({ ...item, title })} />
+    {!skills && <Field id={item.id + '-dates'} label="Dates" value={item.dates} placeholder={example?.dates}
+      change={dates => update({ ...item, dates })} />}
+    <Field id={item.id + '-detail'} className="wide" label={detailLabels[kind] || 'Details'} value={item.detail}
+      placeholder={(skills && skillHints[skillCategory(item.title)]) || example?.detail}
+      change={detail => update({ ...item, detail })} />
+    {linkLabels[kind] && <UrlField id={item.id + '-url'} label={linkLabels[kind] + ' (optional)'} value={item.url}
+      placeholder={example?.url} change={url => update({ ...item, url })} />}
+  </div>
+}
 
+function EntryEditor({ item, kind, index, update, onDelete }) {
+  const example = examples[kind]
+  const setBullets = bullets => update({ ...item, bullets })
   return <div className="entry-form">
     <div className="row">
       <strong>Entry {index + 1}</strong>
       <Tool icon={Trash2} label={'Delete entry ' + (index + 1)} onClick={onDelete} />
     </div>
-    {kind === 'education' ? <EducationFields item={item} update={update} /> : <div className="fields">
-      <Field id={item.id + '-title'} label={titles[kind] || 'Title'} value={item.title} placeholder={example?.title}
-        change={title => update({ ...item, title })} />
-      {!skills && <Field id={item.id + '-dates'} label="Dates" value={item.dates} placeholder={example?.dates}
-        change={dates => update({ ...item, dates })} />}
-      <Field id={item.id + '-detail'} className="wide" label={detailLabels[kind] || 'Details'} value={item.detail}
-        placeholder={example?.detail} change={detail => update({ ...item, detail })} />
-      {linkLabels[kind] && <UrlField id={item.id + '-url'} label={linkLabels[kind] + ' (optional)'} value={item.url}
-        placeholder={example?.url} change={url => update({ ...item, url })} />}
-    </div>}
+    <EntryFields item={item} kind={kind} update={update} />
     {item.bullets.map((point, i) =>
       <div className="point" key={point.id}>
         <textarea id={point.id + '-text'} aria-label={'Bullet ' + (i + 1)} rows="2" value={point.text} placeholder={example?.bullet}
@@ -187,6 +228,11 @@ export default function Editor({ draft, change, signedIn }) {
         {open && <div className="content">
           <Field id={s.id + '-name'} label="Section name" value={s.name} placeholder="Positions of Responsibility" change={name => patch({ name })}
             autoFocus onFocus={e => e.target.select()} />
+          {s.kind === 'skills' && <SkillOptions entries={s.entries} add={title => {
+            const { added, entries } = addSkillCategory(s.entries, title)
+            patch({ entries })
+            setTarget({ id: added.id + '-detail' })
+          }} />}
           {s.entries.map((item, index) =>
             <EntryEditor key={item.id} item={item} kind={s.kind} index={index}
               update={updated => patch({ entries: replace(s.entries, updated) })}

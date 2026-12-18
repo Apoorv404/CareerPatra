@@ -24,28 +24,41 @@ function ContactHeader({ contact }) {
 
 function EducationHeading({ item }) {
   const { startDate, graduationDate } = educationDates(item)
-  const dates = item.dates || [startDate, graduationDate].filter(Boolean).join(' – ')
-  const program = [item.detail, item.fieldOfStudy].filter(Boolean).join(' · ')
+  const dates = item.dates.trim() || [startDate.trim(), graduationDate.trim()].filter(Boolean).join(' – ')
+  const location = item.location?.trim()
+  const program = [item.detail.trim(), item.fieldOfStudy?.trim()].filter(Boolean).join(' · ')
   const score = formatScore(item)
   return <div className="education-heading">
     <div>
       <b>{item.title}</b>
-      {item.location && <span>{item.title && ' · '}{item.location}</span>}
-      {program && <div><em>{program}</em></div>}
+      {(program || score) && <div>
+        {program && <em>{program}</em>}
+        {program && score && ' | '}
+        {score && <span>{score}</span>}
+      </div>}
     </div>
-    <div>
+    {(location || dates) && <div className="education-period">
+      {location}
+      {location && dates && ' | '}
       {dates && <time>{dates}</time>}
-      {score && <div>{score}</div>}
-    </div>
+    </div>}
+  </div>
+}
+
+function ExperienceHeading({ item }) {
+  const role = [item.detail, item.title].map(text => text.trim()).filter(Boolean).join(' | ')
+  const period = [item.location, item.dates].map(text => text?.trim()).filter(Boolean).join(' | ')
+  if (!role && !period) return null
+  return <div className="experience-heading">
+    {role && <b>{role}</b>}
+    {period && <span>{period}</span>}
   </div>
 }
 
 function EntryHeading({ item, kind }) {
   if (kind === 'education') return <EducationHeading item={item} />
+  if (kind === 'experience') return <ExperienceHeading item={item} />
   const href = webLink(item.url)
-  if (kind === 'skills') {
-    return <><b>{item.title}{item.title && item.detail && ': '}</b>{item.detail}</>
-  }
   if (kind === 'certifications' || kind === 'awards') {
     const fallback = kind === 'certifications' ? 'View credential' : 'View award'
     const title = item.title.trim() || (href ? fallback : '')
@@ -57,20 +70,39 @@ function EntryHeading({ item, kind }) {
       {item.dates && <time>{item.dates}</time>}
     </div>
   }
-  return <>
-    <div className="row">
-      <b>{href ? <a href={href} target="_blank" rel="noreferrer">{item.title || 'View project'}</a> : item.title}</b>
-      <time>{item.dates}</time>
+  const title = <b>{href ? <a href={href} target="_blank" rel="noreferrer">{item.title || 'View project'}</a> : item.title}</b>
+  if (kind === 'projects') {
+    const technologies = item.detail.trim()
+    const dates = item.dates.trim()
+    return <div className="project-heading">
+      {(item.title.trim() || href) && title}
+      {(technologies || dates) && <span>
+        {technologies && <em>{technologies}</em>}
+        {technologies && dates && ' | '}
+        {dates && <time>{dates}</time>}
+      </span>}
     </div>
+  }
+  return <>
+    <div className="row">{title}<time>{item.dates}</time></div>
     {item.detail && <em>{item.detail}</em>}
   </>
 }
 
 function ResumeEntry({ item, kind }) {
   const points = item.bullets.filter(point => point.text.trim())
+  const list = points.length > 0 && <ul>{points.map(point => <li key={point.id}>{point.text}</li>)}</ul>
+  if (kind === 'skills') {
+    const label = item.title.trim()
+    const content = item.detail.trim()
+    return <div className="record">
+      {label && <span>{label}{(content || list) && ':'}</span>}
+      {(content || list) && <div>{content}{list}</div>}
+    </div>
+  }
   return <div className="record">
     <EntryHeading item={item} kind={kind} />
-    {points.length > 0 && <ul>{points.map(point => <li key={point.id}>{point.text}</li>)}</ul>}
+    {list}
   </div>
 }
 

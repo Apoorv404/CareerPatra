@@ -12,6 +12,8 @@ Sign in for a live [ATS Readiness Score](#ats-readiness-score) as you write. Whe
 
 - **Sections** — Put projects above work experience, add a section for volunteer work or hide a section without losing its contents.
 - **Education** — Show a GPA, CGPA or percentage for each qualification, or leave the score out.
+- **Experience** — Enter the organisation and position on the left, with location and duration on the right. If you previously typed the location in the organisation field, you can move it to **Location**. Existing text stays intact until you edit it.
+- **Skills** — Choose any combination of **Programming Languages**, **Libraries/Frameworks**, **Tools / Platforms** and **Databases**, or add your own categories. Empty presets stay out of the résumé.
 - **Links** — Make social profiles, projects, certificates and awards clickable in your résumé.
 - **Appearance** — Choose from five résumé fonts and switch between light and dark editor themes.
 
@@ -25,7 +27,7 @@ Sign in for a live [ATS Readiness Score](#ats-readiness-score) as you write. Whe
 | ATS Readiness Score | Unavailable | Live score and suggestions in your browser |
 | AI review | Unavailable | Optional review of your saved résumé when enabled |
 
-Signing up leaves your guest draft on your device. You can copy it into an empty account and keep the original in your browser.
+Logging in restores your saved account résumé and font. It leaves the guest draft on this device untouched. You can choose to copy a guest draft only when the account is empty.
 
 Direct downloads use the first and last names on your résumé to name the file, for example `Isha_Patil_Resume.pdf`.
 

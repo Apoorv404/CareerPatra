@@ -1,5 +1,5 @@
 import { formatScore } from './education.js'
-import { educationFields, extraSections, profile, profilePrefixes, validDraft } from '../../shared/draft.js'
+import { educationFields, entry, extraSections, profile, profilePrefixes, skillCategory, validDraft } from '../../shared/draft.js'
 
 // Keep the original storage key so returning users can open their saved draft.
 const key = 'folio.draft.v1'
@@ -64,9 +64,20 @@ export function moveSection(sections, id, step) {
 }
 
 function hasContent(item, kind) {
+  if (kind === 'experience' && item.location?.trim()) return true
+  if (kind === 'skills' && skillCategory(item.title)) {
+    return item.detail.trim() || item.bullets.some(point => point.text.trim())
+  }
   if (item.title.trim() || item.detail.trim() || item.dates.trim() || webLink(item.url)) return true
   if (item.bullets.some(point => point.text.trim())) return true
   return kind === 'education' && (educationFields.some(key => item[key]?.trim()) || formatScore(item))
+}
+
+export function addSkillCategory(entries, title) {
+  // Reuse the empty row a new résumé starts with, keeping its stable ID.
+  const blank = entries.find(item => !item.title && !item.detail && !item.dates && !item.bullets.length)
+  const added = blank ? { ...blank, title } : entry(title)
+  return { added, entries: blank ? replace(entries, added) : [...entries, added] }
 }
 
 export function visibleSections(draft) {

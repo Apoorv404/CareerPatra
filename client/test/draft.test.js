@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { duplicatePlatform, entry, profile, repeatedPlatforms, section } from '../../shared/draft.js'
-import { moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink, profilePrefixes, profileInput } from '../src/draft.js'
+import { duplicatePlatform, entry, profile, repeatedPlatforms, section, skillCategories, skillCategory } from '../../shared/draft.js'
+import { addSkillCategory, moveSection, replace, remove, visibleSections, saveDraft, loadDraft, webLink, profilePrefixes, profileInput } from '../src/draft.js'
 import { initialDraft, sampleDraft, savedGuestDraft } from '../src/sample.js'
 
 function browser() {
@@ -84,6 +84,35 @@ test('new drafts keep hints out of stored content and reveal only filled section
   assert.deepEqual(visibleSections(draft).map(s => s.kind), ['projects'])
   draft.sections[2].entries[0].title = ''
   assert.deepEqual(visibleSections(draft), [])
+})
+
+test('experience locations round-trip without changing old organisation and position fields', () => {
+  const store = browser()
+  const draft = initialDraft(store)
+  const experience = draft.sections[1]
+  experience.entries[0].location = 'Pune, India'
+  assert.deepEqual(visibleSections(draft), [experience])
+  experience.entries.push(entry('Consultant', 'Partners, Inc. · Chennai', '2023 – 2025', ['Led workshops']))
+  assert.ok(saveDraft(draft, store))
+  assert.deepEqual(loadDraft(store), draft)
+})
+
+test('optional skill categories reuse blank rows and preserve custom entries, bullets and IDs', () => {
+  const draft = initialDraft(browser())
+  const skills = draft.sections[3]
+  const blank = skills.entries[0]
+  const custom = entry('Design', 'Figma', '', ['Created icons'])
+  skills.entries.push(custom)
+  for (const title of skillCategories) {
+    skills.entries = addSkillCategory(skills.entries, title).entries
+  }
+  assert.equal(skills.entries[0].id, blank.id)
+  assert.equal(blank.title, '')
+  assert.equal(skills.entries.length, 5)
+  assert.deepEqual(visibleSections(draft)[0].entries, [custom])
+  skills.entries[0].detail = 'Python, Java'
+  assert.deepEqual(visibleSections(draft)[0].entries, [skills.entries[0], custom])
+  assert.equal(skillCategory(' tools/platforms '), 'Tools / Platforms')
 })
 
 test('retire the old auto-saved demo, preserve a typed name and keep edited drafts intact', () => {

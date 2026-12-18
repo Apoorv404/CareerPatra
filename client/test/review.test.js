@@ -3,6 +3,20 @@ import assert from 'node:assert/strict'
 import { emptyDraft, entry, section } from '../../shared/draft.js'
 import { reviewSections, reviewBullets, applySuggestion } from '../../shared/review.js'
 
+test('review omits blank skill presets and filters job locations for contact details', () => {
+  const draft = emptyDraft()
+  const job = draft.sections[1].entries[0]
+  job.title = 'Developer'
+  job.location = 'Pune'
+  draft.sections[3].entries = [entry('Databases'), entry('Tools / Platforms', 'Git')]
+  assert.deepEqual(reviewSections(draft), [
+    { name: 'Experience', entries: [{ title: 'Developer', location: 'Pune', bullets: [] }] },
+    { name: 'Skills', entries: [{ title: 'Tools / Platforms', detail: 'Git', bullets: [] }] },
+  ])
+  draft.contact.location = job.location
+  assert.equal(reviewSections(draft)[0].entries[0].location, undefined)
+})
+
 test('only visible, contact-free fields leave the draft', () => {
   const draft = emptyDraft('Isha Patil')
   draft.contact.location = 'Pune'

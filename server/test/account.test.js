@@ -227,6 +227,10 @@ test('registration, session refresh, logout and login restore the saved résumé
   assert.equal(first.version, 0)
   const draft = emptyDraft('Isha')
   draft.contact.title = 'Software Engineer'
+  const job = draft.sections[1].entries[0]
+  Object.assign(job, { title: 'Intern', detail: 'North, Ltd.', location: 'Pune, India', dates: 'Jan – Jun 2025' })
+  job.bullets[0].text = 'Tested a booking application.'
+  Object.assign(draft.sections[3].entries[0], { title: 'Databases', detail: 'PostgreSQL' })
   draft.contact.links[2].label = 'Behance'
   draft.contact.links[2].url = 'behance.net/isha'
   draft.contact.showSocialIcons = false

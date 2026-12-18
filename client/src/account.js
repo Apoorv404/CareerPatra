@@ -29,7 +29,7 @@ export async function session(action = 'session', credentials) {
   const { account, version, resume } = data
   const validResume = version === 0 ? resume === null :
     validDraft(resume?.draft) && Array.isArray(resume.draft.contact.links) && Object.hasOwn(fonts, resume.font)
-  if (!account?.id || !Number.isSafeInteger(version) || !validResume) {
+  if (!account?.id || !Number.isSafeInteger(version) || version < 0 || !validResume) {
     throw new Error('Could not load the saved résumé. Your account draft has not been changed.')
   }
   return data

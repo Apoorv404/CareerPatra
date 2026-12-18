@@ -14,10 +14,18 @@ import ReviewDialog from './ReviewDialog'
 
 export default function Workspace({ user, appearance, updateAppearance, children, openAuth, leaving, onLogout, onHome, onDelete }) {
   const { account, resume, version } = user
-  const [guest] = useState(() => resume ? null : savedGuestDraft())
-  const [draft, setDraft] = useState(() => (account ? resume?.draft : guest) ?? emptyDraft())
-  const [font, setFont] = useState(() => account ? resume?.font ?? defaultFont : appearance.font)
-  const [offerImport, setOfferImport] = useState(Boolean(account && guest))
+  // Only an explicitly empty account can import. Never merge defaults or guest data into a saved résumé.
+  const emptyAccount = account && version === 0 && resume === null
+  const [guest] = useState(() => !account || emptyAccount ? savedGuestDraft() : null)
+  const [draft, setDraft] = useState(() => {
+    if (!account) return guest ?? emptyDraft()
+    return emptyAccount ? emptyDraft() : resume.draft
+  })
+  const [font, setFont] = useState(() => {
+    if (!account) return appearance.font
+    return emptyAccount ? defaultFont : resume.font
+  })
+  const [offerImport, setOfferImport] = useState(Boolean(emptyAccount && guest))
   const [status, setStatus] = useState(resume ? 'saved' : 'ready')
   const [error, setError] = useState(null)
   const [download, setDownload] = useState(null)
