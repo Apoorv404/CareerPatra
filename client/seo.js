@@ -1,10 +1,10 @@
 const descriptions = {
-  '/': 'Build a free resume with InkMyCV. Customize sections, preview your layout and save a PDF without a watermark. No sign-up required.',
+  '/': 'Build a resume and export a watermark-free PDF for free. Sign in for a live ATS Readiness Score, actionable tips and optional AI review.',
   '/privacy.html': 'Learn how InkMyCV stores guest drafts and account data, handles PDF exports and lets you delete your account.',
   '/terms.html': 'Read the terms for using InkMyCV, including account access, ownership of your resume, free exports and optional contributions.',
 }
 
-const imageAlt = 'InkMyCV free résumé builder with a sample résumé and watermark-free PDF export'
+const imageAlt = 'InkMyCV free résumé builder showing a sample ATS Readiness Score of 84 and the AI review tip “Show your impact with numbers.”'
 
 export function siteMetadata(siteUrl) {
   const url = new URL(siteUrl)
@@ -13,7 +13,7 @@ export function siteMetadata(siteUrl) {
     throw new Error('Use a public site origin without credentials, paths, queries or fragments.')
   }
   const origin = url.origin
-  const image = origin + '/og-image.png'
+  const image = origin + '/og-image.png?v=2'
   const files = {
     'robots.txt': 'User-agent: *\nDisallow: /api/\n\nSitemap: ' + origin + '/sitemap.xml\n',
     'sitemap.xml': [
@@ -42,7 +42,7 @@ export function siteMetadata(siteUrl) {
     transformIndexHtml(html, context) {
       const path = context.path === '/index.html' ? '/' : context.path
       if (!Object.hasOwn(descriptions, path)) return
-      const title = path === '/' ? 'Free Resume Builder with Watermark-Free PDFs | InkMyCV' : html.match(/<title>(.*?)<\/title>/)[1]
+      const title = html.match(/<title>(.*?)<\/title>/)[1]
       const description = descriptions[path]
       const canonical = origin + path
       const tags = [

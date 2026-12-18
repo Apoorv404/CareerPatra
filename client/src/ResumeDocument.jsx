@@ -46,11 +46,16 @@ function EducationHeading({ item }) {
 }
 
 function ExperienceHeading({ item }) {
-  const role = [item.detail, item.title].map(text => text.trim()).filter(Boolean).join(' | ')
+  const organisation = item.detail.trim()
+  const position = item.title.trim()
   const period = [item.location, item.dates].map(text => text?.trim()).filter(Boolean).join(' | ')
-  if (!role && !period) return null
+  if (!organisation && !position && !period) return null
   return <div className="experience-heading">
-    {role && <b>{role}</b>}
+    {(organisation || position) && <div>
+      {organisation && <b>{organisation}</b>}
+      {organisation && position && ' | '}
+      {position && <b>{position}</b>}
+    </div>}
     {period && <span>{period}</span>}
   </div>
 }

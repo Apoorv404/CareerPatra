@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { request } from './account'
-import { ArrowRight, ArrowUpDown, Check, CloudCheck, Download, FileText, FilePenLine, Github, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, CloudCheck, Download, FilePenLine, Gauge, Github, SlidersHorizontal, Sparkles } from 'lucide-react'
 import AccountMenu from './AccountMenu'
 import { SupportButton } from './Upcoming'
 
 const benefits = [
   [SlidersHorizontal, 'Make it yours', 'Reorder sections, add your own and choose from five font styles.'],
   [CloudCheck, 'Pick up where you left off', 'Log in on another device to open your latest saved résumé.'],
-  [Download, 'Export a clean PDF', 'Print or save an A4 résumé for free, with no watermark.'],
+  [Download, 'Watermark-free PDFs', 'Print or save an A4 PDF for free, even as a guest. Sign in to download your saved résumé directly.'],
+  [Gauge, 'Live ATS Readiness Score', 'See your score update as you type. Select a suggestion to jump straight to the field or bullet that needs work.'],
+  [Sparkles, 'Optional AI review', 'When review is available, preview what you’ll share from your saved résumé. Accept or dismiss each suggested edit.'],
 ]
 
 function LandingStats() {
@@ -45,20 +47,25 @@ function SamplePage() {
       <div className="sample-name">Atharva Patil</div>
       <div className="sample-contact">Pune, India &nbsp; · &nbsp; atharva@example.com &nbsp; · &nbsp; GitHub</div>
       <h3>Education</h3>
-      <strong>Deccan College of Technology</strong>
-      <p>B.Tech in Computer Science &nbsp; · &nbsp; CGPA 8.7</p>
+      <div className="sample-line"><strong>Deccan College of Technology</strong>Pune, India</div>
+      <div className="sample-line"><span>B.Tech in Computer Science · CGPA 8.7</span>2022 – 2026</div>
       <h3>Projects</h3>
-      <strong>Campus Connect</strong><p>React, JavaScript, PostgreSQL</p>
+      <div className="sample-line"><strong>Campus Connect</strong>React, JavaScript, PostgreSQL</div>
       <ul><li>Built a shared calendar for 12 student clubs.</li><li>Added reminders for workshops and events.</li></ul>
       <h3>Experience</h3>
-      <strong>Software Engineering Intern</strong>
-      <p>Nilaya Labs &nbsp; · &nbsp; May – July 2025</p>
+      <div className="sample-line"><span><strong>Nilaya Labs</strong> | <strong>Intern</strong></span>Pune | May – Jul 2025</div>
       <ul><li>Created a dashboard to track weekly signups.</li></ul>
       <h3>Skills</h3>
-      <p>Python, JavaScript, React, SQL, Git</p>
+      <p>Programming Languages: Python, JavaScript, SQL</p>
+      <p>Databases: PostgreSQL, SQLite</p>
     </div>
-    <div className="float-tag sort-tag"><ArrowUpDown />Projects</div>
-    <div className="float-tag pdf-tag"><FileText />Résumé.pdf <Check /></div>
+    <div className="float-tag score-tag">
+      <span className="sample-score">84</span> ATS Readiness
+    </div>
+    <div className="float-tag review-tag">
+      <span><Sparkles /> AI review</span>
+      Show your impact with numbers.
+    </div>
   </div>
 }
 
@@ -80,7 +87,9 @@ export default function Landing({ children, start, account, leaving, onLogout, o
         <div className="intro">
           <div className="eyebrow"><FilePenLine /> Free résumé builder</div>
           <h1>Your résumé,<br/><em>your way.</em></h1>
-          <p>Put your strongest projects first. Build a résumé that shows what you can do, even before your first job.</p>
+          <p>Put your strongest projects first, group your skills and preview every change. {loggedIn
+            ? 'Check your ATS readiness as you write or request an AI review.'
+            : 'Sign in for live ATS scoring and optional AI feedback.'}</p>
           <div className="hero-actions">
             <button className="primary" onClick={loggedIn ? start : () => openAuth('signup')}>
               {loggedIn ? 'Open my résumé' : 'Build my résumé'} <ArrowRight />

@@ -6,7 +6,7 @@ InkMyCV is a free résumé builder for students and early-career professionals. 
 
 Sign in for a live [ATS Readiness Score](#ats-readiness-score) as you write. When [AI review](#optional-ai-review) is available, you can also request feedback on your saved résumé and approve suggested edits one at a time.
 
-![InkMyCV résumé builder with a sample résumé](client/public/og-image.png)
+![InkMyCV résumé builder showing an example ATS Readiness Score and AI review tip](client/public/og-image.png)
 
 ## What you can customise
 
@@ -84,19 +84,6 @@ An **InkMyCV tip** is read-only guidance generated locally. **No verified edit**
 Each server process allows up to five reviews per account every 15 minutes. Groq also applies its own limits. If you reach a limit, wait before trying again. InkMyCV never automatically retries a quota error or switches to a paid provider.
 
 The filtered review request must fit within 16,000 characters, including formatting and identifiers. If it’s too long, shorten the text or hide a section, wait for autosave and check the preview again. Editing, ATS scoring and PDF export still work when AI review is unavailable.
-
-<details>
-<summary>Hosting AI review on Render</summary>
-
-The Docker image starts Express on the public port. The optional FastAPI process listens only on loopback. The launcher generates a new shared token on startup and checks the private service before advertising reviews. Leave `INKMYCV_REVIEW_URL` and `INKMYCV_REVIEW_TOKEN` unset for this setup.
-
-1. Verify the dedicated Groq organization is on [Free](https://console.groq.com/settings/billing) and enable [Zero Data Retention](https://console.groq.com/docs/your-data) before enabling review. A key cannot verify the billing plan.
-2. In the existing Docker web service’s Environment settings, set `GROQ_API_KEY` to a private project key and `INKMYCV_GROQ_FREE_CONFIRMED` to `1`. Keep the database settings unchanged. Never put the key in Git, a Docker build argument or a Vite variable.
-3. Deploy and check the server log for `Private AI review ready on loopback.` This checks the service without using Groq quota. Test the signed-in flow with fictional data before submitting real content.
-
-To disable bundled review, remove the confirmation variable and redeploy. If the plan changes, disable review before switching. If the private process fails its startup check, the editor still starts with AI review disabled.
-
-</details>
 
 ## Privacy and account deletion
 

@@ -223,9 +223,12 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
   .stats-window dl > div { padding: 0 }
   .stats-window dl > div::after, .stats-window dl[aria-hidden=true] { display: none }
 }
-.benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; border-top: 1px solid var(--border); padding-top: 36px }
-.benefits > div { display: flex; gap: 16px }
-.benefits h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: -.025em }
+.benefits {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 4%;
+  border-top: 1px solid var(--border); padding-top: 36px;
+}
+.benefits > div { display: flex; gap: 16px; flex-basis: calc(92% / 3) }
+.benefits h2 { font-size: 17px; font-weight: 400; margin: 0 0 8px; letter-spacing: -.025em }
 .benefits p { margin: 0; color: var(--muted); line-height: 1.6 }
 .benefits .badge { width: 44px; height: 44px; border-radius: 13px }
 
@@ -250,20 +253,30 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
 .sample-name { color: #000; font-size: 4.9cqw; font-weight: 700; text-align: center }
 .sample-contact { text-align: center; font-size: 1.7cqw; margin-top: .7cqw }
 .sample-paper h3 {
-  color: #000; letter-spacing: .11em; font-size: 2cqw; font-weight: 700; text-transform: uppercase;
+  color: #000; letter-spacing: .11em; font-size: 2cqw; font-weight: 400; text-transform: uppercase;
   margin: 2.8cqw 0 1.1cqw; border-bottom: 1px solid; padding-bottom: .45cqw;
 }
 .sample-paper strong { color: #000; font-size: 2.12cqw }
+.sample-line { display: flex; align-items: baseline; justify-content: space-between }
+.sample-paper ul { margin: .7cqw 0 0; padding-left: 3.5cqw }
 .sample-paper p { margin: .3cqw 0 0; color: #445263 }
 .float-tag {
   position: absolute; display: flex; align-items: center; gap: 1.7cqw; padding: 2.5cqw 3.2cqw;
   background: white; border: 1px solid #dbe7e5; color: #1c3441; font-size: 2.7cqw;
   border-radius: 2.5cqw; font-weight: 600; box-shadow: 0 10px 25px #06272a24;
 }
-.float-tag svg { color: #087967; width: 4cqw; height: 4cqw }
-.sort-tag { left: 0; top: 33%; transform: rotate(-5deg) }
-.pdf-tag { right: 0; bottom: 15%; transform: rotate(-3deg) }
-.pdf-tag svg:last-child { padding: .65cqw; background: #087967; border-radius: 100%; color: white }
+.score-tag { left: 0; top: 0; transform: rotate(-5deg); padding: 1.8cqw 3cqw 1.8cqw 2cqw }
+.sample-score {
+  display: grid; place-items: center; width: 8cqw; aspect-ratio: 1; border-radius: 50%;
+  color: #087967; font-size: 3cqw; font-weight: 750;
+  background: radial-gradient(closest-side, white 78%, transparent 81%), conic-gradient(#087967 84%, #daf1eb 0);
+}
+.review-tag {
+  right: 0; bottom: 1%; transform: rotate(-3deg); flex-direction: column;
+  align-items: start; gap: .8cqw; font-weight: 500;
+}
+.review-tag span { display: flex; align-items: center; gap: 1cqw; color: #087967; font-weight: 700 }
+.review-tag svg { width: 3.5cqw; height: 3.5cqw }
 @media screen and (max-width: 1000px) {
   .hero-actions button { padding: 14px 15px; font-size: 14px }
   .benefits > div { flex-direction: column }
@@ -276,8 +289,8 @@ a.support:hover, a.support:focus-visible { background: var(--tint); text-decorat
   .intro h1 { font-size: clamp(48px, 10vw, 64px) }
   .hero-actions { justify-content: center }
   .showcase { width: min(100%, 440px); text-align: left }
-  .benefits { grid-template-columns: 1fr; gap: 24px }
-  .benefits > div { flex-direction: row }
+  .benefits { gap: 24px }
+  .benefits > div { flex-direction: row; flex-basis: 100% }
 }
 @media screen and (max-width: 480px) {
   .landing nav { gap: 7px; font-size: 13px }
