@@ -29,6 +29,7 @@ __pycache__/
 # Local instructions, review plans and reports
 *.md
 *.markdown
+!/README.md
 
 # OS metadata
 .DS_Store

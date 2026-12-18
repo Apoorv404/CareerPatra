@@ -4,6 +4,8 @@
 
 InkMyCV is a free résumé builder for students and early-career professionals. You can start without an account, see your changes in a live A4 preview and save a PDF without a watermark.
 
+Sign in for a live [ATS Readiness Score](#ats-readiness-score) as you write. When [AI review](#optional-ai-review) is available, you can also request feedback on your saved résumé and approve suggested edits one at a time.
+
 ![InkMyCV résumé builder with a sample résumé](client/public/og-image.png)
 
 ## What you can customise
@@ -20,7 +22,8 @@ InkMyCV is a free résumé builder for students and early-career professionals. 
 | Draft storage | One draft in this browser | One résumé saved automatically to your account |
 | Access | Same device and browser profile | Any device where you sign in |
 | PDF export | Print or save as PDF in your browser | Browser printing or a direct PDF download |
-| ATS Readiness Score | Unavailable | Live score and suggestions |
+| ATS Readiness Score | Unavailable | Live score and suggestions in your browser |
+| AI review | Unavailable | Optional review of your saved résumé when enabled |
 
 Signing up leaves your guest draft on your device. You can copy it into an empty account and keep the original in your browser.
 
@@ -28,28 +31,60 @@ Direct downloads use the first and last names on your résumé to name the file,
 
 ## ATS Readiness Score
 
-When signed in, select **ATS Readiness** beside **Resume editor** to see how your score adds up. Expand a category and select a suggestion to jump to the relevant field. You decide what to edit or unhide.
+The score estimates how ready your résumé is for an applicant tracking system (ATS). **100/100 means you passed all of InkMyCV’s checks.** It cannot predict an employer’s decision, verify your claims or measure your fit for a specific job.
+
+Select **ATS Readiness** beside **Resume editor** (**ATS** on small screens). Expand a category to see the points earned for each check. Select a suggestion to jump to the relevant field or bullet. You decide what to change or unhide.
+
+The score updates as you type, even before autosave finishes. It uses visible résumé content and runs entirely in your browser. Scoring sends no extra requests, uses no AI quota and stays out of your PDF.
 
 | Category | Points | What InkMyCV checks |
 | --- | ---: | --- |
 | Contact details and links | 10 | Name, email, phone and any supplied profile, project, credential or award links |
 | Structure and readability | 14 | Institution and qualification, named roles or projects, distinct headings |
-| Experience and project quality | 19 | Employer or technologies, bullet coverage, specific descriptions and length |
+| Experience and project quality | 19 | Employer or technologies, at least one bullet per entry and specific descriptions of 35 words or fewer per bullet |
 | Action verbs and impact | 14 | Opening verbs and signs of results or scale in individual bullets |
-| Skills in context | 14 | Distinct skills and the proportion mentioned in work or project descriptions |
+| Skills in context | 14 | Up to 6 points for three distinct skills and up to 8 for the share mentioned in roles or projects |
 | Grammar, spelling and consistency | 10 | Common typos, repeated words, capitalisation and mixed verb tense |
 | Repetition and content quality | 10 | Duplicate bullets, overused openings and matches to InkMyCV examples |
 | Dates and chronology | 9 | Graduation year, job or project years and reversed date ranges |
+| **Total** | **100** | |
 
-Projects count equally with work experience. Checks across entries or bullets give proportional credit rounded down to whole points. Links are optional. InkMyCV checks URL format and common placeholders without opening links. Wording checks use English patterns and can miss errors or flag valid text. Check any suggested changes against your own experience.
+Projects and work experience count equally. You can earn full credit with projects alone. Links are optional. InkMyCV checks their format and looks for placeholders without opening them.
 
-The score updates in your browser using visible résumé content, even before autosave finishes. It runs independently of AI Review and sends no additional requests. It cannot predict an employer’s screening results or measure a match to a particular job.
+Checks across entries or bullets round partial credit down to whole points. For example, listing four distinct skills earns the full 6 points for variety. Mentioning three of those four in your work or projects earns 6 of 8 points for context. Together that gives you **12/14 for Skills in context**.
+
+The English wording checks can miss errors or flag valid text. If a suggestion asks for evidence of impact, describe what changed or who benefited. Only include numbers you can verify.
 
 ## Optional AI review
 
-When enabled, signed-in users can preview the filtered text of their saved résumé before sending it to Groq. Review suggestions are optional. The ATS score runs locally even when AI review is off.
+AI review looks at your saved résumé as a whole. It can give you an overall assessment in English, a prioritised list of improvements and feedback on individual bullets. When there’s enough supporting detail, it can also suggest a field and two job titles to explore, with quotes from your résumé.
 
-### Hosting AI review on Render
+### Request a review
+
+1. Sign in, make your changes and wait for **Saved to account**. Select **Review résumé with AI**.
+2. Expand **Preview what will be sent**. InkMyCV excludes the contact header, hidden sections, link destinations and fields or bullets with detected contact details. The filter can miss personal information. Check the preview for anything you want to keep private, including names of employers or schools.
+3. Select **Send to Groq** to send the previewed content to GroqCloud for review by GPT-OSS 120B. Opening the preview alone sends nothing to Groq. **Stop waiting** closes the review, but a request already sent may still finish.
+4. Compare **Original** and **Suggested** where an edit is available. **Accept edit** updates that bullet and triggers autosave. **Dismiss** leaves it unchanged. If the bullet has changed since the review, request a fresh review.
+
+### Understand the feedback
+
+| Label | What to do |
+| --- | --- |
+| **Keep as is** | Read what works well. No edit is proposed. |
+| **Rewrite** | Check the proposed correction or wording advice against your original meaning. |
+| **Missing context** | Add the missing fact yourself, such as the task you handled. |
+| **Shorten** | Check whether you can remove filler while keeping the important details. |
+
+An **InkMyCV tip** is read-only guidance generated locally. **No verified edit** means InkMyCV could not verify the feedback for that bullet. Check every proposed change for accuracy before accepting it.
+
+### Availability and limits
+
+Each server process allows up to five reviews per account every 15 minutes. Groq also applies its own limits. If you reach a limit, wait before trying again. InkMyCV never automatically retries a quota error or switches to a paid provider.
+
+The filtered review request must fit within 16,000 characters, including formatting and identifiers. If it’s too long, shorten the text or hide a section, wait for autosave and check the preview again. Editing, ATS scoring and PDF export still work when AI review is unavailable.
+
+<details>
+<summary>Hosting AI review on Render</summary>
 
 The Docker image starts Express on the public port. The optional FastAPI process listens only on loopback. The launcher generates a new shared token on startup and checks the private service before advertising reviews. Leave `INKMYCV_REVIEW_URL` and `INKMYCV_REVIEW_TOKEN` unset for this setup.
 
@@ -58,6 +93,8 @@ The Docker image starts Express on the public port. The optional FastAPI process
 3. Deploy and check the server log for `Private AI review ready on loopback.` This checks the service without using Groq quota. Test the signed-in flow with fictional data before submitting real content.
 
 To disable bundled review, remove the confirmation variable and redeploy. If the plan changes, disable review before switching. If the private process fails its startup check, the editor still starts with AI review disabled.
+
+</details>
 
 ## Privacy and account deletion
 
